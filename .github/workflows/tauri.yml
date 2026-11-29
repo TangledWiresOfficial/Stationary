@@ -66,9 +66,11 @@ jobs:
 
           - platform: 'ubuntu-22.04'
             name: 'android'
-            args: ''
+            args: '--apk --aab'
             mobile: 'android'
-            artifacts: src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+            artifacts: |
+              src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+              src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab
 
 #          - platform: 'macos-latest'
 #            name: 'ios'
