@@ -19,7 +19,7 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
   }, [journeyParts]);
 
   const isStepOneValid = useMemo(() => {
-    return journeyParts.length > 0;
+    return journeyParts.length > 1;
   }, [journeyParts]);
 
   const [journeyDate, setJourneyDate] = useState<Date | undefined>(initialJourney && new Date(initialJourney.timestamp));
