@@ -6,6 +6,8 @@ import {Journey, JourneyPart} from "../utils/journey.ts";
 import {JourneyRoute} from "./JourneyRoute.tsx";
 
 export function JourneyWizard({ initialJourney } : { initialJourney?: Journey }) {
+  const now = new Date();
+
   const navigate = useNavigate();
 
   const [journeyParts, setJourneyParts] = useState<JourneyPart[]>(initialJourney?.parts ?? []);
@@ -34,6 +36,10 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
     navigate("/journeyhistory");
   };
 
+  const dateRangeValidator = (date: Date) => {
+    return date > now ? "Date cannot be in the future" : "";
+  };
+
   return (
     <Wizard
       id="journey-wizard"
@@ -56,6 +62,7 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
               value={journeyDate?.toISOString().split("T")[0]}
               appendTo={document.getElementById("journey-wizard")!}
               requiredDateOptions={{ isRequired: true }}
+              validators={[dateRangeValidator]}
 
               onChange={(_event, _value, date) => setJourneyDate(date)}
             />
