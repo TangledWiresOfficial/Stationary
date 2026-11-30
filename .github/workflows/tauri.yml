@@ -130,12 +130,7 @@ jobs:
         with:
           args: ${{ matrix.args }}
           mobile: ${{ matrix.mobile }}
-          releaseAssetNamePattern: "[name]_[arch][ext]"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: '${{ matrix.name }}-bin'
-          path: '${{ github.workspace }}/${{ matrix.artifacts }}'
+          uploadWorkflowArtifacts: true
 
   release:
     if: github.event_name == 'schedule' && github.ref_name == 'main'
