@@ -32,45 +32,31 @@ jobs:
             name: "macos-arm"
             args: '--target aarch64-apple-darwin'
             mobile: ''
-            artifacts: src-tauri/target/aarch64-apple-darwin/release/bundle/**/*.dmg
 
           - platform: 'macos-latest' # for Intel based macs.
             name: "macos-x86_64"
             args: '--target x86_64-apple-darwin'
             mobile: ''
-            artifacts: src-tauri/target/x86_64-apple-darwin/release/bundle/**/*.dmg
 
           - platform: 'ubuntu-22.04' # for Tauri v1 you could replace this with ubuntu-20.04.
             name: 'linux'
             args: ''
             mobile: ''
-            artifacts: |
-              src-tauri/target/release/bundle/**/*.deb
-              src-tauri/target/release/bundle/**/*.rpm
-              src-tauri/target/release/bundle/**/*.AppImage
 
           - platform: 'ubuntu-22.04-arm' # for Tauri v1 you could replace this with ubuntu-20.04.
             name: 'linux-arm'
             args: ''
             mobile: ''
-            artifacts: |
-              src-tauri/target/release/bundle/**/*.deb
-              src-tauri/target/release/bundle/**/*.rpm
-              src-tauri/target/release/bundle/**/*.AppImage
 
           - platform: 'windows-latest'
             name: 'windows'
             args: ''
             mobile: ''
-            artifacts: src-tauri/target/release/bundle/**/*.exe
 
           - platform: 'ubuntu-22.04'
             name: 'android'
             args: '--apk --aab'
             mobile: 'android'
-            artifacts: |
-              src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
-              src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab
 
 #          - platform: 'macos-latest'
 #            name: 'ios'
@@ -130,7 +116,23 @@ jobs:
         with:
           args: ${{ matrix.args }}
           mobile: ${{ matrix.mobile }}
-          uploadWorkflowArtifacts: true
+          uploadWorkflowArtifacts: ${{ matrix.mobile != 'android' }}
+
+      - name: upload Android APK
+        if: matrix.mobile == 'android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+          if-no-files-found: error
+
+      - name: upload Android AAB
+        if: matrix.mobile == 'android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab
+          path: src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab
+          if-no-files-found: error
 
   release:
     if: github.event_name == 'schedule' && github.ref_name == 'main'
