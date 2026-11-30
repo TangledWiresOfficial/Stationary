@@ -57,8 +57,7 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
               appendTo={document.getElementById("journey-wizard")!}
               requiredDateOptions={{ isRequired: true }}
 
-              /* We have to use `value` instead of `date` here and convert it to a `Date` ourselves because `date` can sometimes be a day ahead or behind when the timezone is not UTC */
-              onChange={(_event, value, _date) => setJourneyDate(new Date(value))}
+              onChange={(_event, _value, date) => setJourneyDate(date)}
             />
           </FormGroup>
         </Form>
