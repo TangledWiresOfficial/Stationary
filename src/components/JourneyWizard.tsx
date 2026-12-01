@@ -42,7 +42,6 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
 
   return (
     <Wizard
-      id="journey-wizard"
       height="75vh"
       onClose={() => navigate("/journeyhistory")}
       onSave={saveJourney}
@@ -60,7 +59,7 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
           <FormGroup label="Date of journey" isRequired>
             <DatePicker
               value={journeyDate?.toISOString().split("T")[0]}
-              appendTo={document.getElementById("journey-wizard")!}
+              appendTo={document.documentElement}
               requiredDateOptions={{ isRequired: true }}
               validators={[dateRangeValidator]}
 
