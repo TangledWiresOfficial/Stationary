@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["**"]
-  schedule:
-    - cron: "0 0 * * *"
+    tags: ["v*"]
 
 jobs:
   analyze:
@@ -98,7 +97,7 @@ jobs:
           java-version: '21'
 
       - name: setup Android signing
-        if: matrix.mobile == 'android' && (github.event_name == 'push' || github.event_name == 'schedule')
+        if: matrix.mobile == 'android' && github.event_name == 'push'
         run: |
           cd src-tauri/gen/android
           echo 'keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}' > keystore.properties
@@ -135,7 +134,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'schedule' && github.ref_name == 'main'
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build-tauri
     runs-on: ubuntu-latest
     permissions:
@@ -147,12 +146,13 @@ jobs:
         with:
           path: release-artifacts/
 
-      - name: create nightly release
+      - name: create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: nightly
-          name: "Nightly Build ${{ github.run_id }}"
-          prerelease: true
+          tag_name: ${{ github.ref_name }}
+          name: "${{ github.ref_name }}"
+          draft: true
+          generate_release_notes: true
           files: release-artifacts/**/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
