@@ -20,6 +20,7 @@ pkgs.mkShell {
     gobject-introspection
     nodejs
     pkg-config
+    rustc
   ];
 
   buildInputs = with pkgs; [

@@ -1,7 +1,8 @@
 import {PageHeader} from "../components/PageHeader.tsx";
-import {PageSection} from "@patternfly/react-core";
+import {Button, PageSection} from "@patternfly/react-core";
 import {VERSION} from "../version.ts";
 import {getDevModeEnabled, setDevModeEnabled} from "../utils/devMode.ts";
+import {checkForUpdates} from "../utils/updater.ts";
 
 export function AboutPage() {
   return (
@@ -11,6 +12,9 @@ export function AboutPage() {
         <p>Stationary is an app for tracking which train and metro stations you've visited in Great Britain.</p>
         <p>You are currently running version {VERSION} on {navigator.platform}.</p>
         <br />
+        <Button onClick={checkForUpdates}>Check for updates</Button>
+      </PageSection>
+      <PageSection>
         <p>Stationary is open source software. You can find the code at <a target="_blank" href="https://github.com/TangledWiresOfficial/Stationary">https://github.com/TangledWiresOfficial/Stationary</a></p>
         <p>Found a bug? Report it at <a target="_blank" href="https://github.com/TangledWiresOfficial/Stationary/issues">https://github.com/TangledWiresOfficial/Stationary/issues</a></p>
         <p>Missing stations/lines should be reported at <a target="_blank" href="https://github.com/TangledWiresOfficial/gb-station-data/issues">https://github.com/TangledWiresOfficial/gb-station-data/issues</a></p>

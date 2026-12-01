@@ -12,11 +12,16 @@ import {getDevModeEnabled} from "../utils/devMode.ts";
 import {getRedirectURI, SYNC_URL, userManager} from "../utils/sync.ts";
 import {achievementIds, Achievements} from "../utils/achievements.tsx";
 import {getStation} from "../utils/station.ts";
+import {isTauriMobile} from "../utils/mobile.ts";
+import {getUpdaterEndpoint, getUpdaterPubkey} from "../utils/updater.ts";
+import {useData} from "../hooks/useData.ts";
 
 export function DevPage() {
   const storage = getStorage();
 
   const stationDataVersion = useLastUsedStationDataVersion();
+  const updaterEndpoint = useData(getUpdaterEndpoint);
+  const updaterPubkey = useData(getUpdaterPubkey);
 
   const visitAllStations = async (times: number) => {
     for (let i = 0; i < times; i++) {
@@ -71,6 +76,12 @@ export function DevPage() {
             <Tr><Td>Dev mode activated</Td><Td>{getDevModeEnabled().toString()}</Td></Tr>
             <Tr><Td>Sync URL</Td><Td>{SYNC_URL}</Td></Tr>
             <Tr><Td>Sync redirect URI</Td><Td>{getRedirectURI()}</Td></Tr>
+            {isTauri() && !isTauriMobile() && (
+              <>
+                <Tr><Td>Updater endpoint</Td><Td>{updaterEndpoint.data}</Td></Tr>
+                <Tr><Td>Updater public key</Td><Td>{updaterPubkey.data}</Td></Tr>
+              </>
+            )}
           </Tbody>
         </Table>
       </PageSection>
