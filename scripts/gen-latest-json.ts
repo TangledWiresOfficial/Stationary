@@ -35,10 +35,10 @@ const artifactDir = process.argv[1];
 
 const outputs = {
   "darwin-aarch64": {
-    fileName: `Stationary_${versionTag}_aarch64.dmg`
+    fileName: `Stationary_${versionTag}_aarch64.app.tar.gz`
   },
   "darwin-x86_64": {
-    fileName: `Stationary_${versionTag}_x64.dmg`
+    fileName: `Stationary_${versionTag}_x64.app.tar.gz`
   },
   "linux-x86_64": {
     fileName: `Stationary_${versionTag}_amd64.AppImage`
