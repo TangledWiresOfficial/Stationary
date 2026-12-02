@@ -5,9 +5,9 @@ For example, in the area in the top left where the time is shown on Android, any
 #root {
     height: 100%;
 
-    padding-top: var(--safe-area-inset-top);
-    padding-bottom: var(--safe-area-inset-bottom);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 
     /* This background colour will only be shown in the padding area defined above. */
-    background-color: black;
+    background-color: var(--pf-t--global--background--color--secondary--default);
 }
