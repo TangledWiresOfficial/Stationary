@@ -73,7 +73,12 @@ const notes = "";
 const pub_date = new Date().toISOString();
 const platforms: Record<string, Platform> = Object.fromEntries(
   Object.entries(targets).map(([target, info]) => {
-    fs.copyFileSync(path.join(artifactDir, info.artifact, info.srcFileName), path.join(outDir, info.destFileName ?? info.srcFileName));
+    const dir = path.join(artifactDir, info.artifact);
+    const file = fs.readdirSync(dir, { recursive: true })
+      .filter((f) => f === info.srcFileName)
+      .map((f) => path.join(dir, f as string))[0];
+
+    fs.copyFileSync(file, path.join(outDir, info.destFileName ?? info.srcFileName));
 
     return [target, {
       signature: fs.readFileSync(`${artifactDir}/${info.srcFileName}.sig`, "utf8"),
