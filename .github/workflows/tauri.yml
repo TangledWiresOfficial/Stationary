@@ -172,7 +172,7 @@ jobs:
 
       - name: generate latest.json
         run: |
-          node ./scripts/gen-latest-json.ts ${{ github.ref_name }} release-artifacts > release-artifacts/latest.json
+          node ./scripts/gen-latest-json.ts ${{ github.ref_name }} release-artifacts dist > release-artifacts/latest.json
 
       - name: create release
         uses: softprops/action-gh-release@v2
