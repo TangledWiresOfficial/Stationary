@@ -32,6 +32,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "iOS": {
+      "developmentTeam": "CFQ9F6K582",
+      "minimumSystemVersion": "17.0"
+    },
     "publisher": "TangledWires Ltd",
     "targets": "all",
     "windows": {
