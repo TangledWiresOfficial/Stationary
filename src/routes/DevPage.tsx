@@ -20,8 +20,12 @@ export function DevPage() {
   const storage = getStorage();
 
   const stationDataVersion = useLastUsedStationDataVersion();
-  const updaterEndpoint = useData(getUpdaterEndpoint);
-  const updaterPubkey = useData(getUpdaterPubkey);
+  let updaterEndpoint;
+  let updaterPubkey;
+  if (isTauri() && !isTauriMobile()) {
+    updaterEndpoint = useData(getUpdaterEndpoint);
+    updaterPubkey = useData(getUpdaterPubkey);
+  }
 
   const visitAllStations = async (times: number) => {
     for (let i = 0; i < times; i++) {
@@ -78,8 +82,8 @@ export function DevPage() {
             <Tr><Td>Sync redirect URI</Td><Td>{getRedirectURI()}</Td></Tr>
             {isTauri() && !isTauriMobile() && (
               <>
-                <Tr><Td>Updater endpoint</Td><Td>{updaterEndpoint.data}</Td></Tr>
-                <Tr><Td>Updater public key</Td><Td>{updaterPubkey.data}</Td></Tr>
+                <Tr><Td>Updater endpoint</Td><Td>{updaterEndpoint!.data}</Td></Tr>
+                <Tr><Td>Updater public key</Td><Td>{updaterPubkey!.data}</Td></Tr>
               </>
             )}
           </Tbody>
