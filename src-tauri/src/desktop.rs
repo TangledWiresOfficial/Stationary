@@ -1,6 +1,6 @@
 use clap::Parser;
-use tauri::{Builder, Manager, State, Wry};
-use tauri_plugin_updater::{Updater, UpdaterExt};
+use tauri::{AppHandle, Builder, Emitter, Manager, State, Wry};
+use tauri_plugin_updater::{Update, Updater, UpdaterExt};
 use tokio::sync::Mutex;
 
 #[derive(Debug, Clone, Parser)]
@@ -23,6 +23,8 @@ pub struct Args {
 pub struct AppData {
     args: Args,
     updater: Updater,
+    // This is only populated after check_for_updates is called
+    pending_update: Option<Update>,
 }
 
 pub fn init(builder: Builder<Wry>) -> Builder<Wry> {
@@ -50,13 +52,15 @@ pub fn init(builder: Builder<Wry>) -> Builder<Wry> {
                     .endpoints(vec![url::Url::parse(&args.updater_endpoint)?])?
                     .pubkey(&args.updater_pubkey)
                     .build()?,
+                pending_update: None,
             }));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             get_updater_endpoint,
             get_updater_pubkey,
-            check_for_updates
+            check_for_updates,
+            perform_update
         ]);
 }
 
@@ -76,12 +80,51 @@ pub async fn get_updater_pubkey(state: State<'_, Mutex<AppData>>) -> Result<Stri
 
 #[tauri::command]
 pub async fn check_for_updates(state: State<'_, Mutex<AppData>>) -> Result<Option<String>, String> {
+    let mut state = state.lock().await;
+
+    match state.updater.check().await.map_err(|e| e.to_string())? {
+        Some(update) => {
+            // We have to get the version out before setting pending_update (which moves `update`)
+            // so that the compiler doesn't complain about use of a moved value
+            let version = update.version.clone();
+            state.pending_update = Some(update);
+            Ok(Some(version))
+        }
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
+pub async fn perform_update(
+    app: AppHandle,
+    state: State<'_, Mutex<AppData>>,
+) -> Result<(), String> {
     let state = state.lock().await;
 
-    Ok(state
-        .updater
-        .check()
-        .await
-        .map_err(|e| e.to_string())?
-        .map(|u| u.version))
+    let mut downloaded = 0;
+
+    match &state.pending_update {
+        Some(update) => {
+            update
+                .download_and_install(
+                    |chunk_length, content_length| {
+                        downloaded += chunk_length;
+                        println!(
+                            "Update progress: {}/{}",
+                            downloaded,
+                            content_length
+                                .map(|l| l.to_string())
+                                .unwrap_or("???".to_string())
+                        );
+                    },
+                    || {
+                        let _ = app.emit("update-complete", ());
+                    },
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            Ok(())
+        }
+        None => Err("No pending update".to_string()),
+    }
 }

@@ -3,6 +3,8 @@ import {Button, PageSection} from "@patternfly/react-core";
 import {VERSION} from "../version.ts";
 import {getDevModeEnabled, setDevModeEnabled} from "../utils/devMode.ts";
 import {checkForUpdates} from "../utils/updater.ts";
+import { isTauri } from "@tauri-apps/api/core";
+import { isTauriMobile } from "../utils/mobile.ts";
 
 export function AboutPage() {
   return (
@@ -11,8 +13,12 @@ export function AboutPage() {
       <PageSection>
         <p>Stationary is an app for tracking which train and metro stations you've visited in Great Britain.</p>
         <p>You are currently running version {VERSION} on {navigator.platform}.</p>
-        <br />
-        <Button onClick={checkForUpdates}>Check for updates</Button>
+        {isTauri() && !isTauriMobile() && (
+          <>
+            <br />
+            <Button onClick={checkForUpdates}>Check for updates</Button>
+          </>
+        )}
       </PageSection>
       <PageSection>
         <p>Stationary is open source software. You can find the code at <a target="_blank" href="https://github.com/TangledWiresOfficial/Stationary">https://github.com/TangledWiresOfficial/Stationary</a></p>
