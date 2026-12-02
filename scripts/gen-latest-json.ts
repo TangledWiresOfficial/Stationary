@@ -24,8 +24,8 @@ type VersionContent = {
 type TargetInfo = {
   // The name of the artifact on GitHub that this target's output is stored in
   artifact: string,
-  // The file name of the binary
-  srcFileName: string,
+  // The file extension of the binary
+  srcSuffix: string,
   // Optionally rename the binary to something else
   destFileName?: string,
 };
@@ -47,25 +47,25 @@ const outDir = process.argv[2];
 const targets: Record<string, TargetInfo> = {
   "darwin-aarch64": {
     artifact: "updater-macos-arm",
-    srcFileName: `Stationary.app.tar.gz`,
+    srcSuffix: ".app.tar.gz",
     destFileName: `Stationary_${version}_aarch64.app.tar.gz`,
   },
   "darwin-x86_64": {
     artifact: "updater-macos-x86_64",
-    srcFileName: `Stationary.app.tar.gz`,
+    srcSuffix: ".app.tar.gz",
     destFileName: `Stationary_${version}_x64.app.tar.gz`,
   },
   "linux-x86_64": {
     artifact: "updater-linux",
-    srcFileName: `Stationary_${version}_amd64.AppImage`,
+    srcSuffix: ".AppImage",
   },
   "linux-aarch64": {
     artifact: "updater-linux-arm",
-    srcFileName: `Stationary_${version}_aarch64.AppImage`,
+    srcSuffix: ".AppImage",
   },
   "windows-x86_64": {
     artifact: "updater-windows",
-    srcFileName: `Stationary_${version}_x64-setup.exe`,
+    srcSuffix: ".exe",
   }
 };
 
@@ -74,15 +74,19 @@ const pub_date = new Date().toISOString();
 const platforms: Record<string, Platform> = Object.fromEntries(
   Object.entries(targets).map(([target, info]) => {
     const dir = path.join(artifactDir, info.artifact);
-    const file = fs.readdirSync(dir, { recursive: true })
-      .filter((f) => f === info.srcFileName)
-      .map((f) => path.join(dir, f as string))[0];
+    const file = (fs.readdirSync(dir, { recursive: true }) as string[])
+      .filter((f) => f.endsWith(info.srcSuffix))
+      .map((f) => path.join(dir, f))[0];
 
-    fs.copyFileSync(file, path.join(outDir, info.destFileName ?? info.srcFileName));
+    if (file === undefined) {
+      throw new Error(`No file was found matching "*${info.srcSuffix}" in ${dir}`);
+    }
+
+    fs.copyFileSync(file, path.join(outDir, info.destFileName ?? path.basename(file)));
 
     return [target, {
-      signature: fs.readFileSync(`${artifactDir}/${info.srcFileName}.sig`, "utf8"),
-      url: `https://github.com/TangledWiresOfficial/Stationary/releases/download/${versionTag}/${info.destFileName ?? info.srcFileName}`
+      signature: fs.readFileSync(`${file}.sig`, "utf8"),
+      url: `https://github.com/TangledWiresOfficial/Stationary/releases/download/${versionTag}/${info.destFileName ?? path.basename(file)}`
     }];
   })
 );
