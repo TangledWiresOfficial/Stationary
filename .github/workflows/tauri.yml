@@ -161,6 +161,15 @@ jobs:
         with:
           path: release-artifacts/
 
+      - name: move artifacts to dist/
+        run: |
+          mkdir dist
+          find release-artifacts -type f -not -path 'release-artifacts/updater-*' \( \
+            -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' \
+            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.apk' -o -name '*.aab' \) \
+            -exec cp {} dist/ \;
+          tree dist
+
       - name: generate latest.json
         run: |
           node ./scripts/gen-latest-json.ts ${{ github.ref_name }} release-artifacts > release-artifacts/latest.json
@@ -172,15 +181,6 @@ jobs:
           name: "${{ github.ref_name }}"
           draft: true
           generate_release_notes: true
-          files: |
-            release-artifacts/**/*.dmg
-            release-artifacts/**/*.exe
-            release-artifacts/**/*.msi
-            release-artifacts/**/*.deb
-            release-artifacts/**/*.rpm
-            release-artifacts/**/*.AppImage
-            release-artifacts/**/*.apk
-            release-artifacts/**/*.aab
-            release-artifacts/latest.json
+          files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
