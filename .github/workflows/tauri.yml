@@ -57,10 +57,10 @@ jobs:
             args: '--apk --aab'
             mobile: 'android'
 
-          - platform: 'macos-latest'
-            name: 'ios'
-            args: ''
-            mobile: 'ios'
+          # - platform: 'macos-latest'
+          #   name: 'ios'
+          #   args: ''
+          #   mobile: 'ios'
 
     runs-on: ${{ matrix.platform }}
     steps:
