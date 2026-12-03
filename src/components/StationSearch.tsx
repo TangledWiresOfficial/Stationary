@@ -74,7 +74,7 @@ export function StationSearch({
         )
         .filter(([stationId, _lineId]) =>
           getStation(stationId)
-            .displayName// Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
+            .displayName // Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
             .replace(/'/g, "")
             .toLowerCase()
             .startsWith(newValue.replace(/'/g, "").toLowerCase()),
