@@ -15,12 +15,18 @@ import {
 } from "@patternfly/react-core";
 import { PageHeader } from "../components/PageHeader.tsx";
 import { JourneyWizard } from "../components/JourneyWizard.tsx";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Journey } from "../utils/journey.ts";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 export function NewJourneyPage() {
   const navigate = useNavigate();
+  const [searchParams, _setSearchParams] = useSearchParams();
+
+  const journeyFromSearchParams = useMemo(() => {
+    const shareable = searchParams.get("initialFromShareable");
+    return shareable ? Journey.fromShareable(shareable) : null;
+  }, [searchParams]);
 
   const [journeyImporterOpen, setJourneyImporterOpen] = useState(false);
   const [toBeImported, setToBeImported] = useState<string>();
@@ -99,7 +105,7 @@ export function NewJourneyPage() {
         hasBodyWrapper={false}
         type={PageSectionTypes.wizard}
       >
-        <JourneyWizard />
+        <JourneyWizard initialJourney={journeyFromSearchParams ?? undefined} />
         {journeyImporter}
       </PageSection>
     </>

@@ -34,7 +34,7 @@ import { useState } from "react";
 import { getStorage } from "../utils/storage.ts";
 import { Journey } from "../utils/journey.ts";
 import { KebabDropdown } from "../components/KebabDropdown.tsx";
-import { useNavigate } from "react-router";
+import { createSearchParams, useNavigate } from "react-router";
 import { JourneyRoute } from "../components/JourneyRoute.tsx";
 import { getStation } from "../utils/station.ts";
 
@@ -68,6 +68,13 @@ export function JourneyHistoryPage() {
   const shareJourney = (journey: Journey) => {
     setNewJourneyCode(journey.toShareable());
     setNewJourneyCodePopupOpen(true);
+  };
+
+  const createReturnJourney = (journey: Journey) => {
+    navigate({
+      pathname: "/newjourney",
+      search: `?${createSearchParams({ initialFromShareable: journey.toReversed().toShareable() })}`,
+    });
   };
 
   const deleteConfirmation = (
@@ -133,8 +140,19 @@ export function JourneyHistoryPage() {
                       <CardHeader
                         actions={{
                           actions: (
-                            <KebabDropdown>
+                            <KebabDropdown
+                              popperProps={{
+                                enableFlip: true,
+                                position: "right",
+                                preventOverflow: true,
+                              }}
+                            >
                               <DropdownList>
+                                <DropdownItem
+                                  onClick={() => createReturnJourney(j)}
+                                >
+                                  Create return journey
+                                </DropdownItem>
                                 <DropdownItem
                                   onClick={() =>
                                     navigate(`/editjourney/${j.uuid}`)

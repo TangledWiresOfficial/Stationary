@@ -83,6 +83,19 @@ export class Journey {
     await checkAchievements();
   }
 
+  // Reverse the journey
+  public toReversed() {
+    const reversedParts = this.parts
+      .map((p, idx) => ({
+        station: p.station,
+        // This is the line used to travel from this station to the next one in the normal direction
+        // If we're at the end, use the current part's line so that it becomes the beginning
+        line: this.parts[idx + 1]?.line ?? p.line,
+      }))
+      .toReversed();
+    return new Journey(this.timestamp, reversedParts, this.description);
+  }
+
   // Encode the journey in a shorter way so that it can be easily shared to other users and then reimported
   //
   // The journey will be encoded like this:
