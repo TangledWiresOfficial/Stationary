@@ -59,7 +59,7 @@ jobs:
 
           - platform: 'macos-latest'
             name: 'ios'
-            args: ''
+            args: '--export-method app-store-connect'
             mobile: 'ios'
 
     runs-on: ${{ matrix.platform }}
@@ -75,7 +75,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           # Those targets are only used on macos runners so it's in an `if` to slightly speed up windows and linux builds.
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin,aarch64-apple-ios' || '' }}
 
       - name: cache Rust artifacts
         uses: Swatinem/rust-cache@v2
@@ -113,6 +113,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION: ${{ secrets.IOS_MOBILE_PROVISION }}
         with:
           args: ${{ matrix.args }}
           mobile: ${{ matrix.mobile }}
@@ -145,6 +148,14 @@ jobs:
           path: src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab
           if-no-files-found: error
 
+      - name: upload iOS IPA
+        if: matrix.mobile == 'ios'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: src-tauri/gen/apple/build/arm64/*.ipa
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build-tauri
@@ -165,7 +176,8 @@ jobs:
           mkdir dist
           find release-artifacts -type f -not -path 'release-artifacts/updater-*' \( \
             -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.deb' \
-            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.apk' -o -name '*.aab' \) \
+            -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.apk' -o -name '*.aab' \
+            -o -name '*.ipa' \) \
             -exec cp {} dist/ \;
           tree dist
 
