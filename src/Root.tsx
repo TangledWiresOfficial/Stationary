@@ -25,6 +25,7 @@ import {
 import {getDevModeEnabled} from "./utils/devMode.ts";
 import {useUser} from "./hooks/useUser.ts";
 import {login, logout, StationarySync} from "./utils/sync.ts";
+import { isTauri } from "@tauri-apps/api/core";
 
 export function Root() {
   const user = useUser();
@@ -149,7 +150,7 @@ export function Root() {
       sidebar={sidebar}
       isContentFilled
     >
-      {isWebKit() && !wasLaunchedFromHomeScreen() && !dismissedWebKitWarning() && (
+      {!isTauri() && isWebKit() && !wasLaunchedFromHomeScreen() && !dismissedWebKitWarning() && (
         <Alert
           variant="warning"
           title={webkitWarningBanner}
