@@ -3,6 +3,7 @@ import {
   Form,
   FormGroup,
   TextArea,
+  TimePicker,
   Wizard,
   WizardStep,
 } from "@patternfly/react-core";
@@ -105,6 +106,19 @@ export function JourneyWizard({
               validators={[dateRangeValidator]}
 
               onChange={(_event, _value, date) => setJourneyDate(date)}
+            />
+          </FormGroup>
+          <FormGroup label="Time of journey start" isRequired>
+            <TimePicker
+              time={journeyDate}
+              is24Hour
+
+              onChange={(_event, _time, hour, minute, _seconds, isValid) => {
+                if (!isValid) return;
+                journeyDate?.setHours(hour!);
+                journeyDate?.setMinutes(minute!);
+                setJourneyDate(journeyDate);
+              }}
             />
           </FormGroup>
         </Form>

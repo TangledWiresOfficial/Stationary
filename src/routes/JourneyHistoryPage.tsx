@@ -195,7 +195,13 @@ export function JourneyHistoryPage() {
                         </Flex>
                       </CardBody>
                       <CardFooter>
-                        {new Date(j.timestamp).toLocaleDateString("en-GB")}
+                        {new Date(j.timestamp).toLocaleString("en-GB", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </CardFooter>
                     </Card>
                   </ListItem>
