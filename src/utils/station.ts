@@ -52,7 +52,9 @@ export async function getVisitsPerStation() {
       // |  Waterloo & City
       // |
       // () Waterloo
-      if (journey.parts[idx - 1]) {
+      //
+      // `idx` must be more than 1 so that we don't count the first station twice
+      if (idx > 1) {
         // Get the previous part of the journey (in the example, this is `{ station: "bank", line: "central" }` and `part` is `{ station: "waterloo", line: "waterlooAndCity" }`)
         const previous = journey.parts[idx - 1];
 
