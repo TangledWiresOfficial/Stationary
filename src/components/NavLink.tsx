@@ -1,16 +1,16 @@
-import {NavItem, NavItemProps} from "@patternfly/react-core";
+import { NavItem, NavItemProps } from "@patternfly/react-core";
 import React from "react";
-import {Link} from "react-router";
+import { Link } from "react-router";
 
 type NavLinkProps = {
-  readonly to: string
-  readonly isActive?: boolean
-  readonly children: React.ReactNode
+  readonly to: string;
+  readonly isActive?: boolean;
+  readonly children: React.ReactNode;
 } & Omit<NavItemProps, "component" | "ref">;
 
 type LinkComponentProps = {
-  href: string
-  children: React.ReactNode
+  href: string;
+  children: React.ReactNode;
 };
 
 const LinkComponent = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
@@ -18,17 +18,12 @@ const LinkComponent = React.forwardRef<HTMLAnchorElement, LinkComponentProps>(
     <Link ref={ref} to={href} {...props}>
       {children}
     </Link>
-  )
+  ),
 );
 
 export function NavLink({ isActive, to, children, ...rest }: NavLinkProps) {
   return (
-    <NavItem
-      isActive={isActive}
-      component={LinkComponent}
-      {...rest}
-      to={to}
-    >
+    <NavItem isActive={isActive} component={LinkComponent} {...rest} to={to}>
       {children}
     </NavItem>
   );

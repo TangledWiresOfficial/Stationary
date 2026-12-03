@@ -1,17 +1,17 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import {isTauri} from "@tauri-apps/api/core";
-import {onOpenUrl} from "@tauri-apps/plugin-deep-link";
-import {migrateAll} from "./utils/migrations";
-import {warn, debug, info, error} from '@tauri-apps/plugin-log';
-import {Log} from "oidc-client-ts";
-import {checkAchievements} from "./utils/achievements.tsx";
-import {getStorage} from "./utils/storage.ts";
-import {listen} from "@tauri-apps/api/event";
-import {message} from "@tauri-apps/plugin-dialog";
+import { isTauri } from "@tauri-apps/api/core";
+import { onOpenUrl } from "@tauri-apps/plugin-deep-link";
+import { migrateAll } from "./utils/migrations";
+import { warn, debug, info, error } from "@tauri-apps/plugin-log";
+import { Log } from "oidc-client-ts";
+import { checkAchievements } from "./utils/achievements.tsx";
+import { getStorage } from "./utils/storage.ts";
+import { listen } from "@tauri-apps/api/event";
+import { message } from "@tauri-apps/plugin-dialog";
 
-import '@patternfly/patternfly/patternfly-charts.css';
+import "@patternfly/patternfly/patternfly-charts.css";
 import "@patternfly/react-core/dist/styles/base.css";
 import "./App.css";
 
@@ -31,7 +31,7 @@ if (isTauri()) {
 
   function forwardConsole(
     fnName: "log" | "debug" | "info" | "warn" | "error",
-    logger: (message: string) => Promise<void>
+    logger: (message: string) => Promise<void>,
   ) {
     const original = console[fnName];
     console[fnName] = (message) => {
@@ -47,7 +47,9 @@ if (isTauri()) {
   forwardConsole("error", error);
 
   window.addEventListener("error", (event) => {
-    error(`[Runtime Error] ${event.message} at ${event.filename}:${event.lineno}:${event.colno}`);
+    error(
+      `[Runtime Error] ${event.message} at ${event.filename}:${event.lineno}:${event.colno}`,
+    );
   });
 
   window.addEventListener("unhandledrejection", (event) => {

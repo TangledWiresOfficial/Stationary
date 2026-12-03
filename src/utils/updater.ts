@@ -1,5 +1,5 @@
-import {invoke} from "@tauri-apps/api/core";
-import {ask} from "@tauri-apps/plugin-dialog";
+import { invoke } from "@tauri-apps/api/core";
+import { ask } from "@tauri-apps/plugin-dialog";
 
 export async function getUpdaterEndpoint() {
   return await invoke<string>("get_updater_endpoint");
@@ -15,7 +15,9 @@ export async function checkForUpdates() {
   console.log(`check_for_updates returned ${update}`);
   if (update === null) return;
 
-  const shouldUpdate = await ask(`An update is available! Do you want to update to version ${update} now?`);
+  const shouldUpdate = await ask(
+    `An update is available! Do you want to update to version ${update} now?`,
+  );
   if (!shouldUpdate) return;
 
   await invoke("perform_update");

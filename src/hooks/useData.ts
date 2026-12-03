@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
 export function useData<T>(getData: () => Promise<T>) {
   const [data, setData] = useState<T>();
@@ -11,7 +11,9 @@ export function useData<T>(getData: () => Promise<T>) {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   return { data, loading, refresh: load };
 }

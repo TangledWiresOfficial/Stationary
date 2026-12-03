@@ -1,27 +1,32 @@
-import {UserManager} from "oidc-client-ts";
-import {isTauri} from "@tauri-apps/api/core";
-import {getStorage, parseRawJourneys} from "./storage.ts";
-import {TauriNavigator} from "./tauriNavigator.ts";
-import axios, {AxiosError} from "axios";
-import {Journey, JourneyData} from "./journey.ts";
+import { UserManager } from "oidc-client-ts";
+import { isTauri } from "@tauri-apps/api/core";
+import { getStorage, parseRawJourneys } from "./storage.ts";
+import { TauriNavigator } from "./tauriNavigator.ts";
+import axios, { AxiosError } from "axios";
+import { Journey, JourneyData } from "./journey.ts";
 
-export const SYNC_URL = import.meta.env.VITE_STATIONARY_SYNC_URL ?? "https://stationary-sync.tangledwires.co.uk";
+export const SYNC_URL =
+  import.meta.env.VITE_STATIONARY_SYNC_URL ??
+  "https://stationary-sync.tangledwires.co.uk";
 
 const MAX_SYNC_ATTEMPTS = 3;
 
 const redirectNavigator = isTauri() ? new TauriNavigator() : undefined;
 const oidcStore = getStorage().createOidcStateStore();
 
-export const userManager = new UserManager({
-  authority: "https://auth.tangledwires.co.uk/realms/master",
-  client_id: "stationary-sync",
-  redirect_uri: getRedirectURI(),
-  post_logout_redirect_uri: getLogoutRedirectURI(),
-  response_type: "code",
-  scope: "openid profile offline_access",
-  stateStore: oidcStore,
-  userStore: oidcStore,
-}, redirectNavigator);
+export const userManager = new UserManager(
+  {
+    authority: "https://auth.tangledwires.co.uk/realms/master",
+    client_id: "stationary-sync",
+    redirect_uri: getRedirectURI(),
+    post_logout_redirect_uri: getLogoutRedirectURI(),
+    response_type: "code",
+    scope: "openid profile offline_access",
+    stateStore: oidcStore,
+    userStore: oidcStore,
+  },
+  redirectNavigator,
+);
 
 export async function login() {
   console.log("Logging in...");
@@ -52,7 +57,7 @@ export function getRedirectURI() {
 
 export function getLogoutRedirectURI() {
   if (isTauri()) {
-    return "stationary://"
+    return "stationary://";
   } else {
     return window.location.origin;
   }
@@ -82,7 +87,12 @@ export class StationarySync {
       try {
         response = await axios.post(SYNC_URL + "/api/v1/journeys/sync", {
           deleted_uuids: deletedUuids,
-          journeys: journeys.map((journey) => ({ uuid: journey.uuid, timestamp: journey.timestamp, description: journey.description, parts_attributes: journey.parts })),
+          journeys: journeys.map((journey) => ({
+            uuid: journey.uuid,
+            timestamp: journey.timestamp,
+            description: journey.description,
+            parts_attributes: journey.parts,
+          })),
         });
 
         break;
@@ -97,18 +107,26 @@ export class StationarySync {
     }
 
     if (!response) {
-      alert(`Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts. Try logging out and back in and check status.tangledwires.co.uk for service status.`);
+      alert(
+        `Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts. Try logging out and back in and check status.tangledwires.co.uk for service status.`,
+      );
       throw new Error(`Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts`);
     }
 
     await getStorage().setDeletedJourneyUuids([]);
-    await getStorage().setJourneys(parseRawJourneys(response.data.map((j: JourneyData) => {
-      if (j.description === null) j.description = undefined; // Rails will return null for the description if there isn't one
+    await getStorage().setJourneys(
+      parseRawJourneys(
+        response.data.map((j: JourneyData) => {
+          if (j.description === null) j.description = undefined; // Rails will return null for the description if there isn't one
 
-      return j;
-    })));
+          return j;
+        }),
+      ),
+    );
 
-    console.log(`Finished sync at ${new Date()}, took ${+new Date() - +start}ms`);
+    console.log(
+      `Finished sync at ${new Date()}, took ${+new Date() - +start}ms`,
+    );
     alert("Synced successfully");
   }
 
@@ -117,8 +135,8 @@ export class StationarySync {
 
     return axios.create({
       headers: {
-        Authorization: "Bearer " + user?.access_token
-      }
+        Authorization: "Bearer " + user?.access_token,
+      },
     });
   }
 }

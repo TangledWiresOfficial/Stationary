@@ -1,17 +1,26 @@
-import {PageHeader} from "./components/PageHeader.tsx";
-import {isRouteErrorResponse, useRouteError} from "react-router";
-import {Button, ExpandableSection, Page, PageSection} from "@patternfly/react-core";
+import { PageHeader } from "./components/PageHeader.tsx";
+import { isRouteErrorResponse, useRouteError } from "react-router";
+import {
+  Button,
+  ExpandableSection,
+  Page,
+  PageSection,
+} from "@patternfly/react-core";
 
 export function ErrorBoundary() {
   const error = useRouteError();
 
   return (
     <Page>
-      <PageHeader title={`An error occurred on "${window.location.pathname}"`} />
+      <PageHeader
+        title={`An error occurred on "${window.location.pathname}"`}
+      />
       <PageSection>
         {isRouteErrorResponse(error) ? (
           <>
-            <h1>{error.status} {error.statusText}</h1>
+            <h1>
+              {error.status} {error.statusText}
+            </h1>
             <p>{error.data}</p>
           </>
         ) : error instanceof Error ? (

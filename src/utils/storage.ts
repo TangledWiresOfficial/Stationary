@@ -1,10 +1,13 @@
-import {LazyStore} from "@tauri-apps/plugin-store";
-import {isJourneyData, Journey, toJourney} from "./journey.ts";
+import { LazyStore } from "@tauri-apps/plugin-store";
+import { isJourneyData, Journey, toJourney } from "./journey.ts";
 import LZString from "lz-string";
-import {isTauri} from "@tauri-apps/api/core";
-import {CategoryId, VERSION as STATION_DATA_VERSION} from "@tangledwires/gb-station-data";
-import {StateStore} from "oidc-client-ts";
-import {ObtainedAchievement} from "./achievements.tsx";
+import { isTauri } from "@tauri-apps/api/core";
+import {
+  CategoryId,
+  VERSION as STATION_DATA_VERSION,
+} from "@tangledwires/gb-station-data";
+import { StateStore } from "oidc-client-ts";
+import { ObtainedAchievement } from "./achievements.tsx";
 
 const STATION_DATA_VERSION_KEY = "stationDataVersion";
 const JOURNEYS_KEY = "journeys";
@@ -21,9 +24,7 @@ const DEFAULT_CATEGORIES = [
 ];
 
 // Fields that are no longer used and should be removed from storage
-const OLD_FIELDS = [
-  "user",
-];
+const OLD_FIELDS = ["user"];
 
 export interface DataStorage {
   // Get the name of the storage implementation
@@ -57,7 +58,9 @@ export interface DataStorage {
   getObtainedAchievements: () => Promise<ObtainedAchievement[]>;
 
   // Set the list of obtained achievements
-  setObtainedAchievements: (achievements: ObtainedAchievement[]) => Promise<void>;
+  setObtainedAchievements: (
+    achievements: ObtainedAchievement[],
+  ) => Promise<void>;
 
   // Get the list of categories whose lines are visible to the user
   getVisibleCategories: () => Promise<CategoryId[]>;
@@ -116,11 +119,13 @@ export class TauriStorage implements DataStorage {
   }
 
   public async getLastUsedStationDataVersion() {
-    return await this.store.get(STATION_DATA_VERSION_KEY) as string;
+    return (await this.store.get(STATION_DATA_VERSION_KEY)) as string;
   }
 
   public async getDeletedJourneyUuids() {
-    return await this.store.get(DELETED_JOURNEY_UUIDS_KEY) as string[] ?? [];
+    return (
+      ((await this.store.get(DELETED_JOURNEY_UUIDS_KEY)) as string[]) ?? []
+    );
   }
 
   public async setDeletedJourneyUuids(uuids: string[]) {
@@ -128,7 +133,8 @@ export class TauriStorage implements DataStorage {
   }
 
   public async getObtainedAchievements() {
-    const obtainedAchievements = await this.store.get(OBTAINED_ACHIEVEMENTS_KEY) as any[] ?? [];
+    const obtainedAchievements =
+      ((await this.store.get(OBTAINED_ACHIEVEMENTS_KEY)) as any[]) ?? [];
 
     for (const a of obtainedAchievements) {
       a.obtainedAt = new Date(a.obtainedAt);
@@ -142,7 +148,10 @@ export class TauriStorage implements DataStorage {
   }
 
   public async getVisibleCategories() {
-    return await this.store.get(VISIBLE_CATEGORIES_KEY) as CategoryId[] ?? DEFAULT_CATEGORIES;
+    return (
+      ((await this.store.get(VISIBLE_CATEGORIES_KEY)) as CategoryId[]) ??
+      DEFAULT_CATEGORIES
+    );
   }
 
   public async setVisibleCategories(categories: CategoryId[]) {
@@ -225,7 +234,8 @@ export class BrowserStorage implements DataStorage {
   }
 
   public async getObtainedAchievements() {
-    const obtainedAchievements = this.getData()[OBTAINED_ACHIEVEMENTS_KEY] ?? [];
+    const obtainedAchievements =
+      this.getData()[OBTAINED_ACHIEVEMENTS_KEY] ?? [];
 
     for (const a of obtainedAchievements) {
       a.obtainedAt = new Date(a.obtainedAt);
@@ -292,7 +302,7 @@ export function parseRawJourneys(raw: unknown) {
   return raw
     .filter((e) => {
       if (!isJourneyData(e)) {
-        console.error("Invalid journey data found: " + JSON.stringify(e))
+        console.error("Invalid journey data found: " + JSON.stringify(e));
         return false;
       }
 

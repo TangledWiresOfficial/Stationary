@@ -1,5 +1,5 @@
-import {getStorage} from "./storage.ts";
-import {LineId, lineIds} from "@tangledwires/gb-station-data";
+import { getStorage } from "./storage.ts";
+import { LineId, lineIds } from "@tangledwires/gb-station-data";
 
 export type NumberPerLine = {
   [K in LineId]: number;
@@ -8,7 +8,9 @@ export type NumberPerLine = {
 // Get how many times each line has been visited
 export async function getVisitsPerLine() {
   const journeys = await getStorage().getJourneys();
-  const visitsPerLine = Object.fromEntries(lineIds.map((id) => [id, 0])) as NumberPerLine;
+  const visitsPerLine = Object.fromEntries(
+    lineIds.map((id) => [id, 0]),
+  ) as NumberPerLine;
 
   for (const journey of journeys) {
     for (const part of journey.parts) {
@@ -22,7 +24,9 @@ export async function getVisitsPerLine() {
 // Get how many journeys each line appears in
 export async function getJourneysPerLine() {
   const journeys = await getStorage().getJourneys();
-  const journeysPerLine = Object.fromEntries(lineIds.map((id) => [id, 0])) as NumberPerLine;
+  const journeysPerLine = Object.fromEntries(
+    lineIds.map((id) => [id, 0]),
+  ) as NumberPerLine;
 
   for (const journey of journeys) {
     for (const line of new Set(journey.parts.map((p) => p.line))) {

@@ -1,20 +1,27 @@
-import {useState} from "react";
+import { useState } from "react";
 import * as React from "react";
 import {
   Dropdown,
   MenuToggle,
-  MenuToggleElement
+  MenuToggleElement,
 } from "@patternfly/react-core";
-import {EllipsisVIcon} from "@patternfly/react-icons";
+import { EllipsisVIcon } from "@patternfly/react-icons";
 
-export function KebabDropdown({ children }: { readonly children?: React.ReactNode }) {
+export function KebabDropdown({
+  children,
+}: {
+  readonly children?: React.ReactNode;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   const onToggleClick = () => {
     setIsOpen(!isOpen);
   };
 
-  const onSelect = (_event: React.MouseEvent<Element, MouseEvent> | undefined, _value: string | number | undefined) => {
+  const onSelect = (
+    _event: React.MouseEvent<Element, MouseEvent> | undefined,
+    _value: string | number | undefined,
+  ) => {
     setIsOpen(false);
   };
 

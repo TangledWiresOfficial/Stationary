@@ -1,4 +1,4 @@
-import {migration, renameStation} from "./registry.ts";
+import { migration, renameStation } from "./registry.ts";
 
 migration(10, 11, (journey) => {
   renameStation(journey, "arrocharandTarbet", "arrocharAndTarbet");

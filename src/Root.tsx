@@ -1,30 +1,41 @@
 import {
   Alert,
-  AlertActionCloseButton, Avatar, Dropdown, DropdownItem, DropdownList,
-  Masthead, MastheadContent,
+  AlertActionCloseButton,
+  Avatar,
+  Dropdown,
+  DropdownItem,
+  DropdownList,
+  Masthead,
+  MastheadContent,
   MastheadMain,
-  MastheadToggle, MenuToggle, MenuToggleElement,
+  MastheadToggle,
+  MenuToggle,
+  MenuToggleElement,
   Nav,
   NavList,
   Page,
   PageBody,
   PageSidebar,
   PageSidebarBody,
-  PageToggleButton, Toolbar, ToolbarContent, ToolbarGroup, ToolbarItem
+  PageToggleButton,
+  Toolbar,
+  ToolbarContent,
+  ToolbarGroup,
+  ToolbarItem,
 } from "@patternfly/react-core";
-import avatarImg from '@patternfly/react-core/src/components/assets/avatarImg.svg';
-import {Outlet} from "react-router";
-import React, {useState} from "react";
-import {NavLink} from "./components/NavLink.tsx";
+import avatarImg from "@patternfly/react-core/src/components/assets/avatarImg.svg";
+import { Outlet } from "react-router";
+import React, { useState } from "react";
+import { NavLink } from "./components/NavLink.tsx";
 import {
   dismissedWebKitWarning,
   isWebKit,
   setDismissedWebKitWarning,
-  wasLaunchedFromHomeScreen
+  wasLaunchedFromHomeScreen,
 } from "./utils/webkit.ts";
-import {getDevModeEnabled} from "./utils/devMode.ts";
-import {useUser} from "./hooks/useUser.ts";
-import {login, logout, StationarySync} from "./utils/sync.ts";
+import { getDevModeEnabled } from "./utils/devMode.ts";
+import { useUser } from "./hooks/useUser.ts";
+import { login, logout, StationarySync } from "./utils/sync.ts";
 import { isTauri } from "@tauri-apps/api/core";
 
 export function Root() {
@@ -32,8 +43,15 @@ export function Root() {
 
   const webkitWarningBanner = (
     <p>
-      A feature in iOS means that if you don't use Stationary for 7 days, your journeys will be deleted.
-      You can avoid this by following <a href="https://support.apple.com/en-gb/guide/iphone/iphea86e5236/26/ios/26" target="_blank">this guide from Apple</a> and opening Stationary from your home screen instead.
+      A feature in iOS means that if you don't use Stationary for 7 days, your
+      journeys will be deleted. You can avoid this by following{" "}
+      <a
+        href="https://support.apple.com/en-gb/guide/iphone/iphea86e5236/26/ios/26"
+        target="_blank"
+      >
+        this guide from Apple
+      </a>{" "}
+      and opening Stationary from your home screen instead.
     </p>
   );
 
@@ -88,20 +106,18 @@ export function Root() {
                   <DropdownList>
                     {!user.loading && user.data ? (
                       <>
-                        <DropdownItem onClick={sync}>
-                          Sync now
-                        </DropdownItem>
-                        <DropdownItem onClick={async () => {
-                          await logout();
-                          await user.refresh();
-                        }}>
+                        <DropdownItem onClick={sync}>Sync now</DropdownItem>
+                        <DropdownItem
+                          onClick={async () => {
+                            await logout();
+                            await user.refresh();
+                          }}
+                        >
                           Logout
                         </DropdownItem>
                       </>
                     ) : (
-                      <DropdownItem onClick={login}>
-                        Login
-                      </DropdownItem>
+                      <DropdownItem onClick={login}>Login</DropdownItem>
                     )}
                   </DropdownList>
                 </Dropdown>
@@ -116,7 +132,10 @@ export function Root() {
   const sidebar = (
     <PageSidebar isSidebarOpen={isSidebarOpen}>
       <PageSidebarBody>
-        <Nav style={{ height: "100%" }} onSelect={() => setIsSidebarOpen(false)}>
+        <Nav
+          style={{ height: "100%" }}
+          onSelect={() => setIsSidebarOpen(false)}
+        >
           <NavList style={{ gridTemplateRows: "1fr auto" }}>
             <div>
               <NavLink to="/">Home</NavLink>
@@ -131,9 +150,7 @@ export function Root() {
               <NavLink to="/settings">Settings</NavLink>
               <NavLink to="/about">About Stationary</NavLink>
 
-              {getDevModeEnabled() && (
-                <NavLink to="/dev">Dev tools</NavLink>
-              )}
+              {getDevModeEnabled() && <NavLink to="/dev">Dev tools</NavLink>}
             </div>
           </NavList>
         </Nav>
@@ -150,15 +167,20 @@ export function Root() {
       sidebar={sidebar}
       isContentFilled
     >
-      {!isTauri() && isWebKit() && !wasLaunchedFromHomeScreen() && !dismissedWebKitWarning() && (
-        <Alert
-          variant="warning"
-          title={webkitWarningBanner}
-          actionClose={(
-            <AlertActionCloseButton onClose={() => setDismissedWebKitWarning(true)} />
-          )}
-        />
-      )}
+      {!isTauri() &&
+        isWebKit() &&
+        !wasLaunchedFromHomeScreen() &&
+        !dismissedWebKitWarning() && (
+          <Alert
+            variant="warning"
+            title={webkitWarningBanner}
+            actionClose={
+              <AlertActionCloseButton
+                onClose={() => setDismissedWebKitWarning(true)}
+              />
+            }
+          />
+        )}
       <PageBody>
         <Outlet />
       </PageBody>

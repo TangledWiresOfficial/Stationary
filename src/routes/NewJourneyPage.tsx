@@ -11,13 +11,13 @@ import {
   ModalVariant,
   PageSection,
   PageSectionTypes,
-  TextInput
+  TextInput,
 } from "@patternfly/react-core";
-import {PageHeader} from "../components/PageHeader.tsx";
-import {JourneyWizard} from "../components/JourneyWizard.tsx";
-import {useState} from "react";
-import {Journey} from "../utils/journey.ts";
-import {useNavigate} from "react-router";
+import { PageHeader } from "../components/PageHeader.tsx";
+import { JourneyWizard } from "../components/JourneyWizard.tsx";
+import { useState } from "react";
+import { Journey } from "../utils/journey.ts";
+import { useNavigate } from "react-router";
 
 export function NewJourneyPage() {
   const navigate = useNavigate();
@@ -49,7 +49,12 @@ export function NewJourneyPage() {
         <Form>
           {importFailed && (
             <FormAlert>
-              <Alert variant="danger" title="That code is invalid." aria-live="polite" isInline />
+              <Alert
+                variant="danger"
+                title="That code is invalid."
+                aria-live="polite"
+                isInline
+              />
             </FormAlert>
           )}
           <FormGroup label="Journey code" isRequired>
@@ -65,8 +70,16 @@ export function NewJourneyPage() {
         </Form>
       </ModalBody>
       <ModalFooter>
-        <Button key="confirm" isDisabled={!toBeImported} onClick={importJourney}>Import</Button>
-        <Button key="cancel" variant="link" onClick={closeJourneyImporter}>Cancel</Button>
+        <Button
+          key="confirm"
+          isDisabled={!toBeImported}
+          onClick={importJourney}
+        >
+          Import
+        </Button>
+        <Button key="cancel" variant="link" onClick={closeJourneyImporter}>
+          Cancel
+        </Button>
       </ModalFooter>
     </Modal>
   );
@@ -74,9 +87,18 @@ export function NewJourneyPage() {
   return (
     <>
       <PageHeader title="New journey">
-        <Button variant="secondary" onClick={() => setJourneyImporterOpen(true)}>Import journey</Button>
+        <Button
+          variant="secondary"
+          onClick={() => setJourneyImporterOpen(true)}
+        >
+          Import journey
+        </Button>
       </PageHeader>
-      <PageSection isFilled hasBodyWrapper={false} type={PageSectionTypes.wizard}>
+      <PageSection
+        isFilled
+        hasBodyWrapper={false}
+        type={PageSectionTypes.wizard}
+      >
         <JourneyWizard />
         {journeyImporter}
       </PageSection>

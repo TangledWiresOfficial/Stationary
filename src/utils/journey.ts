@@ -1,7 +1,12 @@
-import {v4} from "uuid";
-import {getStorage} from "./storage.ts";
-import {LineId, Lines, StationId, Stations} from "@tangledwires/gb-station-data";
-import {checkAchievements} from "./achievements.tsx";
+import { v4 } from "uuid";
+import { getStorage } from "./storage.ts";
+import {
+  LineId,
+  Lines,
+  StationId,
+  Stations,
+} from "@tangledwires/gb-station-data";
+import { checkAchievements } from "./achievements.tsx";
 
 export type JourneyPart = {
   station: StationId;
@@ -21,13 +26,17 @@ export type JourneyData = {
 
 export function isJourneyData(data: any): data is JourneyData {
   return (
-    data !== null && typeof data === "object" &&
+    data !== null &&
+    typeof data === "object" &&
     typeof data.timestamp === "number" &&
-    Array.isArray(data.parts) && data.parts.every((p: any) => {
-      return p !== null &&
-      typeof p === "object" &&
-      typeof p.station === "string" &&
-      typeof p.line === "string";
+    Array.isArray(data.parts) &&
+    data.parts.every((p: any) => {
+      return (
+        p !== null &&
+        typeof p === "object" &&
+        typeof p.station === "string" &&
+        typeof p.line === "string"
+      );
     }) &&
     (data.uuid === undefined || typeof data.uuid === "string") &&
     (data.description === undefined || typeof data.description === "string")
@@ -97,22 +106,27 @@ export class Journey {
 
     sections.shift();
 
-    const parts = sections.map((s) => {
-      if (!s.includes(",")) {
-        return;
-      }
+    const parts = sections
+      .map((s) => {
+        if (!s.includes(",")) {
+          return;
+        }
 
-      const split = s.split(",");
+        const split = s.split(",");
 
-      if (!Object.keys(Lines).includes(split[0]) || !Object.keys(Stations).includes(split[1])) {
-        return;
-      }
+        if (
+          !Object.keys(Lines).includes(split[0]) ||
+          !Object.keys(Stations).includes(split[1])
+        ) {
+          return;
+        }
 
-      return {
-        line: split[0] as LineId,
-        station: split[1] as StationId,
-      } satisfies JourneyPart;
-    }).filter((s) => s !== undefined);
+        return {
+          line: split[0] as LineId,
+          station: split[1] as StationId,
+        } satisfies JourneyPart;
+      })
+      .filter((s) => s !== undefined);
 
     if (parts.length < 1) {
       return null;

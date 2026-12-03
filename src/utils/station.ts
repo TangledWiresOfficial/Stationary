@@ -1,9 +1,16 @@
-import {getStorage} from "./storage.ts";
-import {LineId, Lines, StationId, Stations} from "@tangledwires/gb-station-data";
+import { getStorage } from "./storage.ts";
+import {
+  LineId,
+  Lines,
+  StationId,
+  Stations,
+} from "@tangledwires/gb-station-data";
 
 export function getStation(id: StationId) {
   if (!Stations[id]) {
-    throw new Error(`Station "${id}" not found. Your data may be corrupted. Please report this problem at https://github.com/TangledWiresOfficial/Stationary/issues`);
+    throw new Error(
+      `Station "${id}" not found. Your data may be corrupted. Please report this problem at https://github.com/TangledWiresOfficial/Stationary/issues`,
+    );
   }
   return Stations[id];
 }
@@ -20,10 +27,15 @@ export type VisitsPerStation = {
 // Get how many times each station has been visited
 export async function getVisitsPerStation() {
   const journeys = await getStorage().getJourneys();
-  const visitsPerStation = Object.fromEntries(Object.keys(Stations).map((id) => [id, {
-    total: 0,
-    perLine: Object.fromEntries(Object.keys(Lines).map((id) => [id, 0])),
-  }])) as VisitsPerStation;
+  const visitsPerStation = Object.fromEntries(
+    Object.keys(Stations).map((id) => [
+      id,
+      {
+        total: 0,
+        perLine: Object.fromEntries(Object.keys(Lines).map((id) => [id, 0])),
+      },
+    ]),
+  ) as VisitsPerStation;
 
   for (const journey of journeys) {
     for (const [idx, part] of journey.parts.entries()) {

@@ -1,16 +1,29 @@
-import {DatePicker, Form, FormGroup, TextArea, Wizard, WizardStep} from "@patternfly/react-core";
-import {StationSearch} from "./StationSearch.tsx";
-import {useNavigate} from "react-router";
-import {useMemo, useState} from "react";
-import {Journey, JourneyPart} from "../utils/journey.ts";
-import {JourneyRoute} from "./JourneyRoute.tsx";
+import {
+  DatePicker,
+  Form,
+  FormGroup,
+  TextArea,
+  Wizard,
+  WizardStep,
+} from "@patternfly/react-core";
+import { StationSearch } from "./StationSearch.tsx";
+import { useNavigate } from "react-router";
+import { useMemo, useState } from "react";
+import { Journey, JourneyPart } from "../utils/journey.ts";
+import { JourneyRoute } from "./JourneyRoute.tsx";
 
-export function JourneyWizard({ initialJourney } : { initialJourney?: Journey }) {
+export function JourneyWizard({
+  initialJourney,
+}: {
+  initialJourney?: Journey;
+}) {
   const now = new Date();
 
   const navigate = useNavigate();
 
-  const [journeyParts, setJourneyParts] = useState<JourneyPart[]>(initialJourney?.parts ?? []);
+  const [journeyParts, setJourneyParts] = useState<JourneyPart[]>(
+    initialJourney?.parts ?? [],
+  );
   const excludedStations = useMemo(() => {
     if (journeyParts.length > 0) {
       return [journeyParts[journeyParts.length - 1].station];
@@ -22,15 +35,23 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
     return journeyParts.length > 1;
   }, [journeyParts]);
 
-  const [journeyDate, setJourneyDate] = useState<Date | undefined>(initialJourney && new Date(initialJourney.timestamp));
-  const [journeyDescription, setJourneyDescription] = useState<string | undefined>(initialJourney?.description);
+  const [journeyDate, setJourneyDate] = useState<Date | undefined>(
+    initialJourney && new Date(initialJourney.timestamp),
+  );
+  const [journeyDescription, setJourneyDescription] = useState<
+    string | undefined
+  >(initialJourney?.description);
 
   const isStepTwoValid = useMemo(() => {
     return journeyDate !== undefined;
   }, [journeyDate]);
 
   const saveJourney = async () => {
-    const journey = new Journey(journeyDate!.getTime(), journeyParts, journeyDescription);
+    const journey = new Journey(
+      journeyDate!.getTime(),
+      journeyParts,
+      journeyDescription,
+    );
     journey.uuid = initialJourney?.uuid;
     await journey.save();
     navigate("/journeyhistory");
@@ -46,15 +67,35 @@ export function JourneyWizard({ initialJourney } : { initialJourney?: Journey })
       onClose={() => navigate("/journeyhistory")}
       onSave={saveJourney}
     >
-      <WizardStep name="Add stations" id="add-stations" footer={{ isNextDisabled: !isStepOneValid }}>
-        <StationSearch exclude={excludedStations} onUpdate={(selected) => setJourneyParts([...journeyParts, selected])} />
+      <WizardStep
+        name="Add stations"
+        id="add-stations"
+        footer={{ isNextDisabled: !isStepOneValid }}
+      >
+        <StationSearch
+          exclude={excludedStations}
+          onUpdate={(selected) => setJourneyParts([...journeyParts, selected])}
+        />
         <br />
-        <JourneyRoute parts={journeyParts} onRemove={(idx) => setJourneyParts(journeyParts.filter((_, i) => i !== idx))} />
+        <JourneyRoute
+          parts={journeyParts}
+          onRemove={(idx) =>
+            setJourneyParts(journeyParts.filter((_, i) => i !== idx))
+          }
+        />
       </WizardStep>
-      <WizardStep name="Other details" id="other-details" isDisabled={!isStepOneValid} footer={{ isNextDisabled: !isStepTwoValid }}>
+      <WizardStep
+        name="Other details"
+        id="other-details"
+        isDisabled={!isStepOneValid}
+        footer={{ isNextDisabled: !isStepTwoValid }}
+      >
         <Form isWidthLimited>
           <FormGroup label="Description">
-            <TextArea value={journeyDescription} onChange={(_event, value) => setJourneyDescription(value)} />
+            <TextArea
+              value={journeyDescription}
+              onChange={(_event, value) => setJourneyDescription(value)}
+            />
           </FormGroup>
           <FormGroup label="Date of journey" isRequired>
             <DatePicker

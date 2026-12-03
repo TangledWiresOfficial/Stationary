@@ -1,4 +1,4 @@
-import {PageHeader} from "../components/PageHeader.tsx";
+import { PageHeader } from "../components/PageHeader.tsx";
 import {
   Button,
   Content,
@@ -9,20 +9,20 @@ import {
   ModalHeader,
   ModalVariant,
   PageSection,
-  Switch
+  Switch,
 } from "@patternfly/react-core";
-import {useJourneys} from "../hooks/useJourneys.ts";
-import {isTauri} from "@tauri-apps/api/core";
-import {save as saveDialog} from "@tauri-apps/plugin-dialog";
-import {create} from "@tauri-apps/plugin-fs";
-import {downloadText} from "../utils/download.ts";
-import {useLastUsedStationDataVersion} from "../hooks/useLastUsedStationDataVersion.ts";
-import {getStorage, parseRawJourneys} from "../utils/storage.ts";
-import {v4} from "uuid";
-import {useState} from "react";
+import { useJourneys } from "../hooks/useJourneys.ts";
+import { isTauri } from "@tauri-apps/api/core";
+import { save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { create } from "@tauri-apps/plugin-fs";
+import { downloadText } from "../utils/download.ts";
+import { useLastUsedStationDataVersion } from "../hooks/useLastUsedStationDataVersion.ts";
+import { getStorage, parseRawJourneys } from "../utils/storage.ts";
+import { v4 } from "uuid";
+import { useState } from "react";
 import * as AndroidFs from "tauri-plugin-android-fs-api";
-import {migrate} from "../utils/migrations";
-import {useVisibleCategories} from "../hooks/useVisibleCategories.ts";
+import { migrate } from "../utils/migrations";
+import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
 import { Categories, categoryIds } from "@tangledwires/gb-station-data";
 
 export function SettingsPage() {
@@ -36,15 +36,19 @@ export function SettingsPage() {
   const [dataToImport, setDataToImport] = useState<any>();
 
   const journeysToJson = () => {
-    return JSON.stringify({
-      stationDataVersion: stationDataVersion.data!,
-      journeys: journeys.data!.map((j) => {
-        return {
-          timestamp: j.timestamp,
-          parts: j.parts,
-        };
-      }),
-    }, null, 2);
+    return JSON.stringify(
+      {
+        stationDataVersion: stationDataVersion.data!,
+        journeys: journeys.data!.map((j) => {
+          return {
+            timestamp: j.timestamp,
+            parts: j.parts,
+          };
+        }),
+      },
+      null,
+      2,
+    );
   };
 
   const exportJourneys = async () => {
@@ -58,9 +62,9 @@ export function SettingsPage() {
           filters: [
             {
               name: "JSON",
-              extensions: ["json"]
-            }
-          ]
+              extensions: ["json"],
+            },
+          ],
         });
 
         if (!path) return;
@@ -75,13 +79,15 @@ export function SettingsPage() {
   };
 
   const importJourneys = async () => {
-    const parsed = parseRawJourneys(dataToImport.journeys.map((j: any) => {
-      return {
-        timestamp: j.timestamp,
-        parts: j.parts,
-        uuid: v4(),
-      };
-    }));
+    const parsed = parseRawJourneys(
+      dataToImport.journeys.map((j: any) => {
+        return {
+          timestamp: j.timestamp,
+          parts: j.parts,
+          uuid: v4(),
+        };
+      }),
+    );
 
     const migrated = await migrate(parsed, dataToImport.stationDataVersion);
 
@@ -94,7 +100,7 @@ export function SettingsPage() {
     setFileToImport(null);
     setDataToImport(null);
     setJourneysImporterOpen(false);
-  }
+  };
 
   const journeysImporter = (
     <Modal isOpen={journeysImporterOpen} variant={ModalVariant.small}>
@@ -115,7 +121,7 @@ export function SettingsPage() {
           hideDefaultPreview
           dropzoneProps={{
             accept: {
-              "application/json": [".json"]
+              "application/json": [".json"],
             },
             maxFiles: 1,
           }}
@@ -124,8 +130,16 @@ export function SettingsPage() {
         </FileUpload>
       </ModalBody>
       <ModalFooter>
-        <Button key="confirm" isDisabled={!dataToImport} onClick={importJourneys}>Import</Button>
-        <Button key="cancel" variant="link" onClick={closeImporter}>Cancel</Button>
+        <Button
+          key="confirm"
+          isDisabled={!dataToImport}
+          onClick={importJourneys}
+        >
+          Import
+        </Button>
+        <Button key="cancel" variant="link" onClick={closeImporter}>
+          Cancel
+        </Button>
       </ModalFooter>
     </Modal>
   );
@@ -148,13 +162,19 @@ export function SettingsPage() {
                   label={Categories[c].displayName}
                   isChecked={visibleCategories.data!.includes(c)}
                   onChange={async () => {
-                    const currentCategories = await storage.getVisibleCategories();
+                    const currentCategories =
+                      await storage.getVisibleCategories();
                     if (currentCategories.includes(c)) {
                       console.log(`Removing ${c} from visibleCategories`);
-                      await storage.setVisibleCategories(currentCategories.filter((cc) => cc != c));
+                      await storage.setVisibleCategories(
+                        currentCategories.filter((cc) => cc != c),
+                      );
                     } else {
                       console.log(`Adding ${c} to visibleCategories`);
-                      await storage.setVisibleCategories([...currentCategories, c]);
+                      await storage.setVisibleCategories([
+                        ...currentCategories,
+                        c,
+                      ]);
                     }
                     await visibleCategories.refresh();
                   }}
@@ -171,7 +191,9 @@ export function SettingsPage() {
             <Button onClick={exportJourneys}>Export journeys to file</Button>
             <br />
             <br />
-            <Button onClick={() => setJourneysImporterOpen(true)}>Import journeys from file</Button>
+            <Button onClick={() => setJourneysImporterOpen(true)}>
+              Import journeys from file
+            </Button>
           </>
         )}
       </PageSection>
