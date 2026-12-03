@@ -1,3 +1,5 @@
+name: Check formatting
+
 on:
   push:
     branches: ["**"]
