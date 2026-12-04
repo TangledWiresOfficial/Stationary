@@ -5,6 +5,9 @@ use tokio::sync::Mutex;
 
 #[derive(Debug, Clone, Parser)]
 pub struct Args {
+    /// DO NOT USE: This is provided automatically when the app is opened with a stationary:// link
+    deep_link: Option<String>,
+
     /// Override the updater endpoint
     #[arg(
         long,
