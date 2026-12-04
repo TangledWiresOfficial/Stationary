@@ -3,7 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getStorage, parseRawJourneys } from "./storage.ts";
 import { TauriNavigator } from "./tauriNavigator.ts";
 import axios, { AxiosError } from "axios";
-import { Journey, JourneyData } from "./journey.ts";
+import { JourneyData } from "./journey.ts";
 
 export const SYNC_URL =
   import.meta.env.VITE_STATIONARY_SYNC_URL ??
@@ -68,32 +68,34 @@ export class StationarySync {
     const start = new Date();
     console.log(`Started sync at ${start}`);
 
-    const deletedUuids = await getStorage().getDeletedJourneyUuids();
-    // Rails will refuse to accept an empty array, so if it's empty, add an empty string
-    if (deletedUuids.length === 0) {
-      deletedUuids.push("");
-    }
+    const storage = getStorage();
 
-    const journeys = await getStorage().getJourneys();
-    // Same as above
-    if (journeys.length === 0) {
-      journeys.push({} as Journey);
-    }
+    const sentDeletedUuids = await storage.getDeletedJourneyUuids();
+    const sentJourneys = await storage.getJourneys();
+    const requestData = {
+      // Rails will refuse to accept an empty array, so if it's empty, send an empty string
+      deleted_uuids: sentDeletedUuids.length > 0 ? sentDeletedUuids : [""],
+      // Same as above
+      journeys:
+        sentJourneys.length > 0
+          ? sentJourneys.map((journey) => ({
+              uuid: journey.uuid,
+              timestamp: journey.timestamp,
+              description: journey.description,
+              parts_attributes: journey.parts,
+            }))
+          : [{}],
+    };
 
     let response;
     for (let i = 0; i < MAX_SYNC_ATTEMPTS; i++) {
       const axios = await StationarySync.getAxios();
 
       try {
-        response = await axios.post(SYNC_URL + "/api/v1/journeys/sync", {
-          deleted_uuids: deletedUuids,
-          journeys: journeys.map((journey) => ({
-            uuid: journey.uuid,
-            timestamp: journey.timestamp,
-            description: journey.description,
-            parts_attributes: journey.parts,
-          })),
-        });
+        response = await axios.post(
+          SYNC_URL + "/api/v1/journeys/sync",
+          requestData,
+        );
 
         break;
       } catch (error) {
@@ -113,16 +115,31 @@ export class StationarySync {
       throw new Error(`Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts`);
     }
 
-    await getStorage().setDeletedJourneyUuids([]);
-    await getStorage().setJourneys(
-      parseRawJourneys(
-        response.data.map((j: JourneyData) => {
-          if (j.description === null) j.description = undefined; // Rails will return null for the description if there isn't one
+    const postSyncDeletedUuids = await storage.getDeletedJourneyUuids();
+    const postSyncJourneys = await storage.getJourneys();
 
-          return j;
-        }),
-      ),
+    // Remove UUIDs that were sent to the server. Checking the original array stops UUIDs that were added during the sync from being lost
+    await storage.setDeletedJourneyUuids(
+      postSyncDeletedUuids.filter((u) => !sentDeletedUuids.includes(u)),
     );
+
+    const responseJourneys = parseRawJourneys(
+      response.data.map((j: JourneyData) => {
+        if (j.description === null) j.description = undefined; // Rails will return null for the description if there isn't one
+
+        return j;
+      }),
+    );
+    await storage.setJourneys([
+      // Remove journeys that were deleted during the sync but were sent back by the server because they haven't been deleted there yet
+      ...responseJourneys.filter(
+        (j) => !postSyncDeletedUuids.includes(j.uuid!),
+      ),
+      // Add journeys that were created during the sync
+      ...postSyncJourneys.filter(
+        (j) => !sentJourneys.some((sj) => sj.uuid === j.uuid),
+      ),
+    ]);
 
     console.log(
       `Finished sync at ${new Date()}, took ${+new Date() - +start}ms`,
