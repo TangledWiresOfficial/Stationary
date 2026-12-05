@@ -7,19 +7,6 @@ on:
     tags: ["v*"]
 
 jobs:
-  analyze:
-    runs-on: ubuntu-latest
-    if: github.ref_name == 'main'
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: SonarSource/sonarqube-scan-action@v6
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-
   build-tauri:
     permissions:
       contents: write
