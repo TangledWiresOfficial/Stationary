@@ -146,9 +146,9 @@ export function StationListPage() {
                 <Content style={{ marginBottom: "4px" }}>
                   <h2>
                     {station.displayName}{" "}
-                    {station.lines.filter((l) => visibleLineIds?.includes(l)).every(
-                      (v) => stationsVisited[key]?.perLine[v] > 0,
-                    ) ? (
+                    {station.lines
+                      .filter((l) => visibleLineIds?.includes(l))
+                      .every((v) => stationsVisited[key]?.perLine[v] > 0) ? (
                       <Icon status="success" isInline>
                         <CheckCircleIcon />
                       </Icon>
@@ -162,28 +162,30 @@ export function StationListPage() {
                   </h2>
                 </Content>
                 <div style={{ paddingLeft: "8px" }}>
-                  {station.lines.filter((l) => visibleLineIds?.includes(l)).map((line) => (
-                    <div
-                      key={line}
-                      style={{
-                        borderLeft: `4px solid ${Lines[line].colour}`,
-                        padding: "4px",
-                        marginBottom: "8px",
-                      }}
-                    >
-                      <Content>
-                        <h3>
-                          {Lines[line].displayName}{" "}
-                          {stationsVisited[key] &&
-                            stationsVisited[key].perLine[line] > 0 && (
-                              <Icon status="success" isInline>
-                                <CheckCircleIcon />
-                              </Icon>
-                            )}
-                        </h3>
-                      </Content>
-                    </div>
-                  ))}
+                  {station.lines
+                    .filter((l) => visibleLineIds?.includes(l))
+                    .map((line) => (
+                      <div
+                        key={line}
+                        style={{
+                          borderLeft: `4px solid ${Lines[line].colour}`,
+                          padding: "4px",
+                          marginBottom: "8px",
+                        }}
+                      >
+                        <Content>
+                          <h3>
+                            {Lines[line].displayName}{" "}
+                            {stationsVisited[key] &&
+                              stationsVisited[key].perLine[line] > 0 && (
+                                <Icon status="success" isInline>
+                                  <CheckCircleIcon />
+                                </Icon>
+                              )}
+                          </h3>
+                        </Content>
+                      </div>
+                    ))}
                 </div>
               </div>
             ))}

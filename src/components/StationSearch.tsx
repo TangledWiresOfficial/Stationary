@@ -10,7 +10,7 @@ import {
 } from "@patternfly/react-core";
 import { JourneyPart } from "../utils/journey.ts";
 import {
-    lineIds,
+  lineIds,
   Lines,
   StationId,
   stationIds,
@@ -72,20 +72,18 @@ export function StationSearch({
       let options = stations
         .filter((station) => {
           for (const lineId of Stations[station as StationId].lines) {
-            if (visibleLineIds?.includes(lineId))
-              return true;
+            if (visibleLineIds?.includes(lineId)) return true;
           }
         })
         .filter((stationId) => !exclude.includes(stationId))
         .flatMap((stationId) =>
-          getStation(stationId).lines.filter((l) => visibleLineIds?.includes(l)).map(
-            (lineId) => [stationId, lineId] as const,
-          ),
+          getStation(stationId)
+            .lines.filter((l) => visibleLineIds?.includes(l))
+            .map((lineId) => [stationId, lineId] as const),
         )
         .filter(([stationId, _lineId]) =>
           getStation(stationId)
-            .displayName
-            .replace(/'/g, "") // Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
+            .displayName.replace(/'/g, "") // Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
             .toLowerCase()
             .startsWith(newValue.replace(/'/g, "").toLowerCase()),
         )
