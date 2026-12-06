@@ -12,13 +12,14 @@ import {
 import { CheckCircleIcon, MinusCircleIcon } from "@patternfly/react-icons";
 import { useVisitsPerStation } from "../hooks/useVisitsPerStation.ts";
 import {
+  lineIds,
   Lines,
   StationId,
   stationIds,
   Stations,
 } from "@tangledwires/gb-station-data";
 import React, { useMemo, useState } from "react";
-import { stationIsVisible } from "../utils/categories.ts";
+import { lineIsVisible, stationIsVisible } from "../utils/categories.ts";
 import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
 
 type ListVisibility = "all" | "visited" | "notVisited";
@@ -53,7 +54,7 @@ export function StationListPage() {
     }
   };
 
-  const visibleStationsIds = useMemo(() => {
+  const visibleStationIds = useMemo(() => {
     if (!visibleCategories.loading) {
       return stationIds.filter((stationId) =>
         stationIsVisible(stationId, visibleCategories.data!),
@@ -61,17 +62,25 @@ export function StationListPage() {
     }
   }, [stationIds, visibleCategories.data]);
 
+  const visibleLineIds = useMemo(() => {
+    if (!visibleCategories.loading) {
+      return lineIds.filter((lineId) =>
+        lineIsVisible(lineId, visibleCategories.data!),
+      );
+    }
+  }, [lineIds, visibleCategories.data]);
+
   return (
     <>
       <PageHeader title="Station list" />
       <PageSection>
-        {stationsVisited && visibleStationsIds && (
+        {stationsVisited && visibleStationIds && (
           <>
             Stations visited: {Object.entries(stationsVisited).length}/
-            {visibleStationsIds.length} (
+            {visibleStationIds.length} (
             {(
               (Object.entries(stationsVisited).length /
-                visibleStationsIds.length) *
+                visibleStationIds.length) *
               100
             ).toFixed(2)}
             %)
@@ -137,7 +146,7 @@ export function StationListPage() {
                 <Content style={{ marginBottom: "4px" }}>
                   <h2>
                     {station.displayName}{" "}
-                    {station.lines.every(
+                    {station.lines.filter((l) => visibleLineIds?.includes(l)).every(
                       (v) => stationsVisited[key]?.perLine[v] > 0,
                     ) ? (
                       <Icon status="success" isInline>
@@ -153,7 +162,7 @@ export function StationListPage() {
                   </h2>
                 </Content>
                 <div style={{ paddingLeft: "8px" }}>
-                  {station.lines.map((line) => (
+                  {station.lines.filter((l) => visibleLineIds?.includes(l)).map((line) => (
                     <div
                       key={line}
                       style={{

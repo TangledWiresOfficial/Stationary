@@ -1,4 +1,4 @@
-import { JSX, useEffect, useRef, useState } from "react";
+import { JSX, useEffect, useMemo, useRef, useState } from "react";
 import {
   Content,
   Menu,
@@ -10,6 +10,7 @@ import {
 } from "@patternfly/react-core";
 import { JourneyPart } from "../utils/journey.ts";
 import {
+    lineIds,
   Lines,
   StationId,
   stationIds,
@@ -17,6 +18,7 @@ import {
 } from "@tangledwires/gb-station-data";
 import { getStation } from "../utils/station.ts";
 import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
+import { lineIsVisible } from "../utils/categories.ts";
 
 type StationSearchProps = {
   stations?: StationId[];
@@ -32,6 +34,14 @@ export function StationSearch({
   maxAutocompleteOptions = 15,
 }: StationSearchProps) {
   const visibleCategories = useVisibleCategories();
+
+  const visibleLineIds = useMemo(() => {
+    if (!visibleCategories.loading) {
+      return lineIds.filter((lineId) =>
+        lineIsVisible(lineId, visibleCategories.data!),
+      );
+    }
+  }, [lineIds, visibleCategories.data]);
 
   const [value, setValue] = useState("");
   const [autocompleteOptions, setAutocompleteOptions] = useState<JSX.Element[]>(
@@ -62,20 +72,20 @@ export function StationSearch({
       let options = stations
         .filter((station) => {
           for (const lineId of Stations[station as StationId].lines) {
-            if (visibleCategories.data!.includes(Lines[lineId].category))
+            if (visibleLineIds?.includes(lineId))
               return true;
           }
         })
         .filter((stationId) => !exclude.includes(stationId))
         .flatMap((stationId) =>
-          getStation(stationId).lines.map(
+          getStation(stationId).lines.filter((l) => visibleLineIds?.includes(l)).map(
             (lineId) => [stationId, lineId] as const,
           ),
         )
         .filter(([stationId, _lineId]) =>
           getStation(stationId)
-            .displayName // Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
-            .replace(/'/g, "")
+            .displayName
+            .replace(/'/g, "") // Remove apostrophes so that stations like "King's Cross" can be searched for with "Kings Cross" or "King's Cross"
             .toLowerCase()
             .startsWith(newValue.replace(/'/g, "").toLowerCase()),
         )
