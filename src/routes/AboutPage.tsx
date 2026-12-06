@@ -21,7 +21,7 @@ export function AboutPage() {
         {isTauri() && !isTauriMobile() && (
           <>
             <br />
-            <Button onClick={checkForUpdates}>Check for updates</Button>
+            <Button onClick={() => checkForUpdates()}>Check for updates</Button>
           </>
         )}
       </PageSection>
