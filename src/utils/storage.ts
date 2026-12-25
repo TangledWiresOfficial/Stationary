@@ -14,6 +14,7 @@ const JOURNEYS_KEY = "journeys";
 const DELETED_JOURNEY_UUIDS_KEY = "deletedJourneyUuids";
 const OBTAINED_ACHIEVEMENTS_KEY = "obtainedAchievements";
 const VISIBLE_CATEGORIES_KEY = "visibleCategories";
+const CUSTOM_SYNC_SERVER_KEY = "customSyncServer";
 
 const DEFAULT_CATEGORIES = [
   "heavyRail",
@@ -67,6 +68,12 @@ export interface DataStorage {
 
   // Set the list of categories whose lines are visible to the user
   setVisibleCategories: (categories: CategoryId[]) => Promise<void>;
+
+  // Get the base URL of the custom Stationary Sync server, or undefined if using the official TangledWires service
+  getCustomSyncServer: () => Promise<string | undefined>;
+
+  // Set the base URL of the custom Stationary Sync server, or undefined to use the official TangledWires service
+  setCustomSyncServer: (baseUrl: string | undefined) => Promise<void>;
 }
 
 const TAURI_STORE_PATH = "userdata.json";
@@ -156,6 +163,18 @@ export class TauriStorage implements DataStorage {
 
   public async setVisibleCategories(categories: CategoryId[]) {
     await this.store.set(VISIBLE_CATEGORIES_KEY, categories);
+  }
+
+  public async getCustomSyncServer() {
+    return (await this.store.get(CUSTOM_SYNC_SERVER_KEY)) as string | undefined;
+  }
+
+  public async setCustomSyncServer(baseUrl?: string) {
+    if (baseUrl === undefined) {
+      await this.store.delete(CUSTOM_SYNC_SERVER_KEY);
+    } else {
+      await this.store.set(CUSTOM_SYNC_SERVER_KEY, baseUrl);
+    }
   }
 }
 
@@ -260,6 +279,18 @@ export class BrowserStorage implements DataStorage {
     const data = this.getData();
 
     data[VISIBLE_CATEGORIES_KEY] = categories;
+
+    this.setData(data);
+  }
+
+  public async getCustomSyncServer() {
+    return this.getData()[CUSTOM_SYNC_SERVER_KEY] as string | undefined;
+  }
+
+  public async setCustomSyncServer(baseUrl?: string) {
+    const data = this.getData();
+
+    data[CUSTOM_SYNC_SERVER_KEY] = baseUrl;
 
     this.setData(data);
   }

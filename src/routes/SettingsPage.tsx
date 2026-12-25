@@ -2,7 +2,12 @@ import { PageHeader } from "../components/PageHeader.tsx";
 import {
   Button,
   Content,
+  ExpandableSection,
   FileUpload,
+  Form,
+  FormGroup,
+  InputGroup,
+  InputGroupItem,
   Modal,
   ModalBody,
   ModalFooter,
@@ -10,6 +15,7 @@ import {
   ModalVariant,
   PageSection,
   Switch,
+  TextInput,
 } from "@patternfly/react-core";
 import { useJourneys } from "../hooks/useJourneys.ts";
 import { isTauri } from "@tauri-apps/api/core";
@@ -24,16 +30,23 @@ import * as AndroidFs from "tauri-plugin-android-fs-api";
 import { migrate } from "../utils/migrations";
 import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
 import { Categories, categoryIds } from "@tangledwires/gb-station-data";
+import { DEFAULT_SYNC_URL } from "../utils/sync.ts";
+import { RhUiSaveIcon } from "@patternfly/react-icons";
+import { useCustomSyncServer } from "../hooks/useCustomSyncServer.ts";
 
 export function SettingsPage() {
   const storage = getStorage();
   const journeys = useJourneys();
   const stationDataVersion = useLastUsedStationDataVersion();
   const visibleCategories = useVisibleCategories();
+  const customSyncServer = useCustomSyncServer();
 
   const [journeysImporterOpen, setJourneysImporterOpen] = useState(false);
   const [fileToImport, setFileToImport] = useState<File | null>();
   const [dataToImport, setDataToImport] = useState<any>();
+  const [newCustomSyncServer, setNewCustomSyncServer] = useState<
+    string | undefined
+  >();
 
   const journeysToJson = () => {
     return JSON.stringify(
@@ -100,6 +113,13 @@ export function SettingsPage() {
     setFileToImport(null);
     setDataToImport(null);
     setJourneysImporterOpen(false);
+  };
+
+  const saveNewCustomSyncServer = async () => {
+    await storage.setCustomSyncServer(
+      newCustomSyncServer === "" ? undefined : newCustomSyncServer,
+    );
+    customSyncServer.refresh();
   };
 
   const journeysImporter = (
@@ -196,6 +216,33 @@ export function SettingsPage() {
             </Button>
           </>
         )}
+      </PageSection>
+      <PageSection>
+        <ExpandableSection toggleText="Advanced settings">
+          <Form>
+            <FormGroup label="Custom Stationary Sync server">
+              <InputGroup>
+                <InputGroupItem isFill>
+                  <TextInput
+                    type="url"
+                    placeholder={DEFAULT_SYNC_URL}
+                    value={newCustomSyncServer ?? customSyncServer.data ?? ""}
+                    onChange={(_event, value) => setNewCustomSyncServer(value)}
+                  />
+                </InputGroupItem>
+                <InputGroupItem>
+                  <Button
+                    isInline
+                    variant="control"
+                    icon={<RhUiSaveIcon />}
+                    aria-label="Save"
+                    onClick={saveNewCustomSyncServer}
+                  />
+                </InputGroupItem>
+              </InputGroup>
+            </FormGroup>
+          </Form>
+        </ExpandableSection>
       </PageSection>
       {journeysImporter}
     </>

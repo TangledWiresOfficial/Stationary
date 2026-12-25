@@ -5,7 +5,7 @@ import { TauriNavigator } from "./tauriNavigator.ts";
 import axios, { AxiosError } from "axios";
 import { JourneyData } from "./journey.ts";
 
-export const SYNC_URL =
+export const DEFAULT_SYNC_URL =
   import.meta.env.VITE_STATIONARY_SYNC_URL ??
   "https://stationary-sync.tangledwires.co.uk";
 
@@ -70,6 +70,8 @@ export class StationarySync {
 
     const storage = getStorage();
 
+    const syncBaseUrl =
+      (await storage.getCustomSyncServer()) ?? DEFAULT_SYNC_URL;
     const sentDeletedUuids = await storage.getDeletedJourneyUuids();
     const sentJourneys = await storage.getJourneys();
     const requestData = {
@@ -93,7 +95,7 @@ export class StationarySync {
 
       try {
         response = await axios.post(
-          SYNC_URL + "/api/v1/journeys/sync",
+          syncBaseUrl + "/api/v1/journeys/sync",
           requestData,
         );
 

@@ -24,17 +24,24 @@ import {
 import { Table, Tbody, Td, Tr } from "@patternfly/react-table";
 import { VERSION } from "../version.ts";
 import { getDevModeEnabled } from "../utils/devMode.ts";
-import { getRedirectURI, SYNC_URL, userManager } from "../utils/sync.ts";
+import {
+  DEFAULT_SYNC_URL,
+  getRedirectURI,
+  userManager,
+} from "../utils/sync.ts";
 import { achievementIds, Achievements } from "../utils/achievements.tsx";
 import { getStation } from "../utils/station.ts";
 import { isTauriMobile } from "../utils/mobile.ts";
 import { getUpdaterEndpoint, getUpdaterPubkey } from "../utils/updater.ts";
 import { useData } from "../hooks/useData.ts";
+import { useCustomSyncServer } from "../hooks/useCustomSyncServer.ts";
 
 export function DevPage() {
   const storage = getStorage();
 
   const stationDataVersion = useLastUsedStationDataVersion();
+  const customSyncServer = useCustomSyncServer();
+
   let updaterEndpoint;
   let updaterPubkey;
   if (isTauri() && !isTauriMobile()) {
@@ -175,7 +182,7 @@ export function DevPage() {
             </Tr>
             <Tr>
               <Td>Sync URL</Td>
-              <Td>{SYNC_URL}</Td>
+              <Td>{customSyncServer.data ?? DEFAULT_SYNC_URL}</Td>
             </Tr>
             <Tr>
               <Td>Sync redirect URI</Td>
