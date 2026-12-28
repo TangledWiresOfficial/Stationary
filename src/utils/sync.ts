@@ -5,6 +5,26 @@ import { TauriNavigator } from "./tauriNavigator.ts";
 import axios, { AxiosError } from "axios";
 import { JourneyData } from "./journey.ts";
 
+/**
+ * The public part of a Stationary Sync server's config.
+ * This is returned by Stationary Sync at GET /api/v1/config
+ */
+export type StationarySyncServerConfig = {
+  /**
+   * Config for authentication.
+   */
+  auth: {
+    /**
+     * The audience for tokens.
+     */
+    audience: string;
+    /**
+     * The issuer of tokens.
+     */
+    issuer: string;
+  };
+};
+
 export const DEFAULT_SYNC_URL =
   import.meta.env.VITE_STATIONARY_SYNC_URL ??
   "https://stationary-sync.tangledwires.co.uk";
@@ -64,6 +84,9 @@ export function getLogoutRedirectURI() {
 }
 
 export class StationarySync {
+  /**
+   * Perform a sync.
+   */
   public static async sync() {
     const start = new Date();
     console.log(`Started sync at ${start}`);
@@ -91,7 +114,7 @@ export class StationarySync {
 
     let response;
     for (let i = 0; i < MAX_SYNC_ATTEMPTS; i++) {
-      const axios = await StationarySync.getAxios();
+      const axios = await this.getAxios();
 
       try {
         response = await axios.post(
@@ -112,7 +135,7 @@ export class StationarySync {
 
     if (!response) {
       alert(
-        `Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts. Try logging out and back in and check status.tangledwires.co.uk for service status.`,
+        `Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts. Try logging out and back in.`,
       );
       throw new Error(`Failed to sync after ${MAX_SYNC_ATTEMPTS} attempts`);
     }
@@ -147,6 +170,15 @@ export class StationarySync {
       `Finished sync at ${new Date()}, took ${+new Date() - +start}ms`,
     );
     alert("Synced successfully");
+  }
+
+  /**
+   * Get the configuration of a Stationary Sync server.
+   * @param server The base url of the server
+   */
+  public static async getServerConfig(server: string) {
+    const axios = await this.getAxios();
+    return (await axios.get<StationarySyncServerConfig>(server + "/api/v1/config")).data;
   }
 
   private static async getAxios() {

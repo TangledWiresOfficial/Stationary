@@ -6,6 +6,10 @@ import {
   FileUpload,
   Form,
   FormGroup,
+  FormHelperText,
+  HelperText,
+  HelperTextItem,
+  HelperTextItemProps,
   InputGroup,
   InputGroupItem,
   Modal,
@@ -30,8 +34,8 @@ import * as AndroidFs from "tauri-plugin-android-fs-api";
 import { migrate } from "../utils/migrations";
 import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
 import { Categories, categoryIds } from "@tangledwires/gb-station-data";
-import { DEFAULT_SYNC_URL } from "../utils/sync.ts";
-import { RhUiSaveIcon } from "@patternfly/react-icons";
+import { DEFAULT_SYNC_URL, StationarySync } from "../utils/sync.ts";
+import { RhUiErrorFillIcon, RhUiSaveIcon } from "@patternfly/react-icons";
 import { useCustomSyncServer } from "../hooks/useCustomSyncServer.ts";
 
 export function SettingsPage() {
@@ -47,6 +51,7 @@ export function SettingsPage() {
   const [newCustomSyncServer, setNewCustomSyncServer] = useState<
     string | undefined
   >();
+  const [newCustomSyncServerState, setNewCustomSyncServerState] = useState<HelperTextItemProps["variant"]>("default");
 
   const journeysToJson = () => {
     return JSON.stringify(
@@ -116,6 +121,18 @@ export function SettingsPage() {
   };
 
   const saveNewCustomSyncServer = async () => {
+    setNewCustomSyncServerState("default");
+
+    let serverConfig;
+    try {
+      serverConfig = await StationarySync.getServerConfig(newCustomSyncServer!)
+    } catch {
+      setNewCustomSyncServerState("error");
+      return;
+    }
+    setNewCustomSyncServerState("success");
+    console.log(serverConfig);
+
     await storage.setCustomSyncServer(
       newCustomSyncServer === "" ? undefined : newCustomSyncServer,
     );
@@ -229,6 +246,14 @@ export function SettingsPage() {
                     value={newCustomSyncServer ?? customSyncServer.data ?? ""}
                     onChange={(_event, value) => setNewCustomSyncServer(value)}
                   />
+                  <FormHelperText>
+                    <HelperText>
+                      <HelperTextItem variant={newCustomSyncServerState} icon={newCustomSyncServerState === "error" && <RhUiErrorFillIcon />}>
+                        {newCustomSyncServerState === "error" ? "Failed to connect to custom server. Make sure you typed the URL correctly"
+                        : newCustomSyncServerState === "success" && "Connected and saved successfully"}
+                      </HelperTextItem>
+                    </HelperText>
+                  </FormHelperText>
                 </InputGroupItem>
                 <InputGroupItem>
                   <Button
