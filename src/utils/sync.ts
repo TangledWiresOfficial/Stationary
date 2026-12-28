@@ -178,7 +178,9 @@ export class StationarySync {
    */
   public static async getServerConfig(server: string) {
     const axios = await this.getAxios();
-    return (await axios.get<StationarySyncServerConfig>(server + "/api/v1/config")).data;
+    return (
+      await axios.get<StationarySyncServerConfig>(server + "/api/v1/config")
+    ).data;
   }
 
   private static async getAxios() {

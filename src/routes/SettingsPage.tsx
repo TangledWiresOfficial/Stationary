@@ -51,7 +51,8 @@ export function SettingsPage() {
   const [newCustomSyncServer, setNewCustomSyncServer] = useState<
     string | undefined
   >();
-  const [newCustomSyncServerState, setNewCustomSyncServerState] = useState<HelperTextItemProps["variant"]>("default");
+  const [newCustomSyncServerState, setNewCustomSyncServerState] =
+    useState<HelperTextItemProps["variant"]>("default");
 
   const journeysToJson = () => {
     return JSON.stringify(
@@ -125,7 +126,7 @@ export function SettingsPage() {
 
     let serverConfig;
     try {
-      serverConfig = await StationarySync.getServerConfig(newCustomSyncServer!)
+      serverConfig = await StationarySync.getServerConfig(newCustomSyncServer!);
     } catch {
       setNewCustomSyncServerState("error");
       return;
@@ -248,9 +249,18 @@ export function SettingsPage() {
                   />
                   <FormHelperText>
                     <HelperText>
-                      <HelperTextItem variant={newCustomSyncServerState} icon={newCustomSyncServerState === "error" && <RhUiErrorFillIcon />}>
-                        {newCustomSyncServerState === "error" ? "Failed to connect to custom server. Make sure you typed the URL correctly"
-                        : newCustomSyncServerState === "success" && "Connected and saved successfully"}
+                      <HelperTextItem
+                        variant={newCustomSyncServerState}
+                        icon={
+                          newCustomSyncServerState === "error" && (
+                            <RhUiErrorFillIcon />
+                          )
+                        }
+                      >
+                        {newCustomSyncServerState === "error"
+                          ? "Failed to connect to custom server. Make sure you typed the URL correctly"
+                          : newCustomSyncServerState === "success" &&
+                            "Connected and saved successfully"}
                       </HelperTextItem>
                     </HelperText>
                   </FormHelperText>
