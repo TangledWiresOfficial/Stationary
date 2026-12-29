@@ -25,8 +25,8 @@ export type StationarySyncServerConfig = {
   };
 };
 
-export const DEFAULT_SYNC_URL =
-  import.meta.env.VITE_STATIONARY_SYNC_URL ??
+export const DEFAULT_SYNC_SERVER =
+  import.meta.env.VITE_STATIONARY_SYNC_SERVER ??
   "https://stationary-sync.tangledwires.co.uk";
 
 const MAX_SYNC_ATTEMPTS = 3;
@@ -34,24 +34,39 @@ const MAX_SYNC_ATTEMPTS = 3;
 const redirectNavigator = isTauri() ? new TauriNavigator() : undefined;
 const oidcStore = getStorage().createOidcStateStore();
 
-export const userManager = new UserManager(
-  {
-    authority: "https://auth.tangledwires.co.uk/realms/master",
-    client_id: "stationary-sync",
-    redirect_uri: getRedirectURI(),
-    post_logout_redirect_uri: getLogoutRedirectURI(),
-    response_type: "code",
-    scope: "openid profile offline_access",
-    stateStore: oidcStore,
-    userStore: oidcStore,
-  },
-  redirectNavigator,
-);
+export async function getUserManager() {
+  const server =
+    (await getStorage().getCustomSyncServer()) ?? DEFAULT_SYNC_SERVER;
+  const config = await StationarySync.getServerConfig(server);
+
+  if (
+    server !== DEFAULT_SYNC_SERVER &&
+    new URL(config.auth.issuer).hostname === "auth.tangledwires.co.uk"
+  ) {
+    throw new Error(
+      "Your custom sync server is trying to use the official TangledWires account service, which is not allowed for security reasons. Please contact your administrator and ask them to change 'auth.issuer' in the server config.",
+    );
+  }
+
+  return new UserManager(
+    {
+      authority: config.auth.issuer,
+      client_id: config.auth.audience,
+      redirect_uri: getRedirectURI(),
+      post_logout_redirect_uri: getLogoutRedirectURI(),
+      response_type: "code",
+      scope: "openid profile offline_access",
+      stateStore: oidcStore,
+      userStore: oidcStore,
+    },
+    redirectNavigator,
+  );
+}
 
 export async function login() {
   console.log("Logging in...");
   try {
-    await userManager.signinRedirect();
+    await (await getUserManager()).signinRedirect();
   } catch (e) {
     alert(`Error during login: ${e}`);
   }
@@ -59,11 +74,11 @@ export async function login() {
 
 export async function logout() {
   console.log("Logging out...");
-  await userManager.signoutRedirect();
+  await (await getUserManager()).signoutRedirect();
 }
 
 export async function handleCallback(url: string) {
-  const user = await userManager.signinCallback(url);
+  const user = await (await getUserManager()).signinCallback(url);
   console.log(`Logged in as ${user?.profile.name} (${user?.profile.email})`);
 }
 
@@ -94,7 +109,7 @@ export class StationarySync {
     const storage = getStorage();
 
     const syncBaseUrl =
-      (await storage.getCustomSyncServer()) ?? DEFAULT_SYNC_URL;
+      (await storage.getCustomSyncServer()) ?? DEFAULT_SYNC_SERVER;
     const sentDeletedUuids = await storage.getDeletedJourneyUuids();
     const sentJourneys = await storage.getJourneys();
     const requestData = {
@@ -126,7 +141,7 @@ export class StationarySync {
       } catch (error) {
         // If we get a 401, it means that the user's token has expired, so renew it and try again
         if ((error as AxiosError).response?.status === 401) {
-          await userManager.signinSilent();
+          await (await getUserManager()).signinSilent();
         }
 
         console.error(error);
@@ -177,14 +192,13 @@ export class StationarySync {
    * @param server The base url of the server
    */
   public static async getServerConfig(server: string) {
-    const axios = await this.getAxios();
     return (
       await axios.get<StationarySyncServerConfig>(server + "/api/v1/config")
     ).data;
   }
 
   private static async getAxios() {
-    const user = await userManager.getUser();
+    const user = await (await getUserManager()).getUser();
 
     return axios.create({
       headers: {

@@ -1,6 +1,6 @@
+import { getUserManager } from "../utils/sync.ts";
 import { useData } from "./useData.ts";
-import { userManager } from "../utils/sync.ts";
 
 export function useUser() {
-  return useData(() => userManager.getUser());
+  return useData(async () => (await getUserManager()).getUser());
 }

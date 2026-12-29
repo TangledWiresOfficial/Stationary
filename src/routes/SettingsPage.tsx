@@ -34,7 +34,7 @@ import * as AndroidFs from "tauri-plugin-android-fs-api";
 import { migrate } from "../utils/migrations";
 import { useVisibleCategories } from "../hooks/useVisibleCategories.ts";
 import { Categories, categoryIds } from "@tangledwires/gb-station-data";
-import { DEFAULT_SYNC_URL, StationarySync } from "../utils/sync.ts";
+import { DEFAULT_SYNC_SERVER, StationarySync } from "../utils/sync.ts";
 import { RhUiErrorFillIcon, RhUiSaveIcon } from "@patternfly/react-icons";
 import { useCustomSyncServer } from "../hooks/useCustomSyncServer.ts";
 
@@ -122,21 +122,31 @@ export function SettingsPage() {
   };
 
   const saveNewCustomSyncServer = async () => {
+    console.log(
+      "Attempting to set custom sync server to " + newCustomSyncServer,
+    );
     setNewCustomSyncServerState("default");
 
-    let serverConfig;
-    try {
-      serverConfig = await StationarySync.getServerConfig(newCustomSyncServer!);
-    } catch {
-      setNewCustomSyncServerState("error");
-      return;
-    }
-    setNewCustomSyncServerState("success");
-    console.log(serverConfig);
+    if (!newCustomSyncServer) {
+      await storage.setCustomSyncServer(undefined);
+    } else {
+      let serverConfig;
+      try {
+        serverConfig =
+          await StationarySync.getServerConfig(newCustomSyncServer);
+      } catch (e) {
+        console.error("Failed to get new sync server config: " + e);
+        setNewCustomSyncServerState("error");
+        return;
+      }
+      console.log("Received server config: " + JSON.stringify(serverConfig));
 
-    await storage.setCustomSyncServer(
-      newCustomSyncServer === "" ? undefined : newCustomSyncServer,
-    );
+      await storage.setCustomSyncServer(
+        newCustomSyncServer === "" ? undefined : newCustomSyncServer,
+      );
+    }
+
+    setNewCustomSyncServerState("success");
     customSyncServer.refresh();
   };
 
@@ -243,7 +253,7 @@ export function SettingsPage() {
                 <InputGroupItem isFill>
                   <TextInput
                     type="url"
-                    placeholder={DEFAULT_SYNC_URL}
+                    placeholder={DEFAULT_SYNC_SERVER}
                     value={newCustomSyncServer ?? customSyncServer.data ?? ""}
                     onChange={(_event, value) => setNewCustomSyncServer(value)}
                   />
@@ -260,7 +270,7 @@ export function SettingsPage() {
                         {newCustomSyncServerState === "error"
                           ? "Failed to connect to custom server. Make sure you typed the URL correctly"
                           : newCustomSyncServerState === "success" &&
-                            "Connected and saved successfully"}
+                            "Saved successfully"}
                       </HelperTextItem>
                     </HelperText>
                   </FormHelperText>

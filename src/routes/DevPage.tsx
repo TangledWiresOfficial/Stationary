@@ -25,9 +25,9 @@ import { Table, Tbody, Td, Tr } from "@patternfly/react-table";
 import { VERSION } from "../version.ts";
 import { getDevModeEnabled } from "../utils/devMode.ts";
 import {
-  DEFAULT_SYNC_URL,
+  DEFAULT_SYNC_SERVER,
   getRedirectURI,
-  userManager,
+  getUserManager,
 } from "../utils/sync.ts";
 import { achievementIds, Achievements } from "../utils/achievements.tsx";
 import { getStation } from "../utils/station.ts";
@@ -97,7 +97,9 @@ export function DevPage() {
           Log journeys to console
         </Button>
         <Button
-          onClick={async () => console.log(await userManager.getUser())}
+          onClick={async () =>
+            console.log(await (await getUserManager()).getUser())
+          }
           variant="primary"
         >
           Log user to console
@@ -182,7 +184,7 @@ export function DevPage() {
             </Tr>
             <Tr>
               <Td>Sync URL</Td>
-              <Td>{customSyncServer.data ?? DEFAULT_SYNC_URL}</Td>
+              <Td>{customSyncServer.data ?? DEFAULT_SYNC_SERVER}</Td>
             </Tr>
             <Tr>
               <Td>Sync redirect URI</Td>
