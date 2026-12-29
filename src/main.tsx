@@ -36,7 +36,7 @@ if (isTauri()) {
     const original = console[fnName];
     console[fnName] = (message) => {
       original(message);
-      logger(JSON.stringify(message));
+      logger(message.toString());
     };
   }
 
